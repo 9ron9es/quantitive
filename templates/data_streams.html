@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+
+{% block title %}Data Streams - NEED MONEY{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h3 mb-4">
+                <i class="bi bi-broadcast me-2"></i>Data Streams
+            </h1>
+        </div>
+    </div>
+
+    <!-- Quick Controls -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-dark border-secondary">
+                <div class="card-body">
+                    <h5 class="card-title">Quick Controls</h5>
+                    <div class="btn-group">
+                        <button id="startAllStreams" class="btn btn-success">
+                            <i class="bi bi-play-circle"></i> Run All Once
+                        </button>
+                        <button id="stopAllStreams" class="btn btn-danger">
+                            <i class="bi bi-stop-circle"></i> Stop All
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stream Cards -->
+    <div class="row g-4">
+        <!-- Binance -->
+        <div class="col-lg-6">
+            <div class="card bg-dark border-secondary h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-currency-bitcoin text-warning me-2"></i>
+                        Binance Crypto
+                    </h5>
+                    <span id="binanceStatus" class="badge bg-danger">STOPPED</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Real-time cryptocurrency prices from Binance</p>
+                    
+                    <div class="mb-3">
+                        <button onclick="startStream('binance')" class="btn btn-success btn-sm me-2">
+                            <i class="bi bi-play-fill"></i> Start
+                        </button>
+                        <button onclick="stopStream('binance')" class="btn btn-danger btn-sm">
+                            <i class="bi bi-stop-fill"></i> Stop
+                        </button>
+                    </div>
+                    
+                    <div class="data-preview">
+                        <h6>Latest Prices:</h6>
+                        <div id="binanceData" class="small">
+                            No data available
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <small class="text-muted" id="binanceUpdated">
+                        Last updated: Never
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Forex -->
+        <div class="col-lg-6">
+            <div class="card bg-dark border-secondary h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-globe text-info me-2"></i>
+                        Forex Rates
+                    </h5>
+                    <span id="forexStatus" class="badge bg-danger">STOPPED</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Current forex exchange rates</p>
+                    
+                    <button onclick="startStream('forex')" class="btn btn-success btn-sm mb-3">
+                        <i class="bi bi-arrow-clockwise"></i> Fetch Now
+                    </button>
+                    
+                    <div class="data-preview">
+                        <h6>Latest Rates:</h6>
+                        <div id="forexData" class="small">
+                            No data available
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <small class="text-muted" id="forexUpdated">
+                        Last updated: Never
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stocks -->
+        <div class="col-lg-6">
+            <div class="card bg-dark border-secondary h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-graph-up text-success me-2"></i>
+                        Stock Data
+                    </h5>
+                    <span id="stocksStatus" class="badge bg-danger">STOPPED</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Real-time stock market data</p>
+                    
+                    <button onclick="startStream('stocks')" class="btn btn-success btn-sm mb-3">
+                        <i class="bi bi-arrow-clockwise"></i> Fetch Now
+                    </button>
+                    
+                    <div class="data-preview">
+                        <h6>Latest Prices:</h6>
+                        <div id="stocksData" class="small">
+                            No data available
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <small class="text-muted" id="stocksUpdated">
+                        Last updated: Never
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sentiment -->
+        <div class="col-lg-6">
+            <div class="card bg-dark border-secondary h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-newspaper text-warning me-2"></i>
+                        Market Sentiment
+                    </h5>
+                    <span id="sentimentStatus" class="badge bg-danger">STOPPED</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Sentiment analysis from market news</p>
+                    
+                    <button onclick="startStream('sentiment')" class="btn btn-success btn-sm mb-3">
+                        <i class="bi bi-arrow-clockwise"></i> Analyze Now
+                    </button>
+                    
+                    <div class="data-preview">
+                        <h6>Latest Analysis:</h6>
+                        <div id="sentimentData" class="small">
+                            No data available
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <small class="text-muted" id="sentimentUpdated">
+                        Last updated: Never
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// SIMPLE JAVASCRIPT THAT WORKS
+class DataStreamManager {
+    constructor() {
+        this.init();
+    }
+
+    init() {
+        this.setupEventListeners();
+        this.startStatusUpdates();
+    }
+
+    setupEventListeners() {
+        document.getElementById('startAllStreams').addEventListener('click', () => {
+            this.startAllStreams();
+        });
+
+        document.getElementById('stopAllStreams').addEventListener('click', () => {
+            this.stopAllStreams();
+        });
+    }
+
+    async startStatusUpdates() {
+        setInterval(() => {
+            this.updateStreamStatus();
+            this.updateDataPreviews();
+        }, 3000);
+        
+        this.updateStreamStatus();
+        this.updateDataPreviews();
+    }
+
+    async updateStreamStatus() {
+        try {
+            const response = await fetch('/api/stream-status');
+            const status = await response.json();
+
+            for (const [streamName, streamStatus] of Object.entries(status)) {
+                const element = document.getElementById(streamName + 'Status');
+                if (element) {
+                    element.textContent = streamStatus.running ? 'RUNNING' : 'STOPPED';
+                    element.className = streamStatus.running ? 'badge bg-success' : 'badge bg-danger';
+                }
+            }
+        } catch (error) {
+            console.log('Status update error:', error);
+        }
+    }
+
+    async updateDataPreviews() {
+        const streams = ['crypto', 'forex', 'stocks', 'sentiment'];
+        
+        for (const stream of streams) {
+            try {
+                const response = await fetch('/api/latest-data/' + stream);
+                const data = await response.json();
+                this.updatePreview(stream, data);
+            } catch (error) {
+                console.log('Data update error for', stream, error);
+            }
+        }
+    }
+
+    updatePreview(streamType, data) {
+        const container = document.getElementById(streamType + 'Data');
+        const updated = document.getElementById(streamType + 'Updated');
+        
+        if (!container) return;
+        
+        if (!data || data.length === 0) {
+            container.innerHTML = '<div class="text-muted">No data available</div>';
+            return;
+        }
+
+        if (updated) {
+            updated.textContent = 'Last updated: ' + new Date().toLocaleTimeString();
+        }
+
+        if (streamType === 'crypto') {
+            container.innerHTML = data.map(item => `
+                <div class="mb-1">
+                    <strong>${item.symbol}</strong>: $${item.close}
+                </div>
+            `).join('');
+        } else if (streamType === 'forex') {
+            container.innerHTML = data.map(item => `
+                <div class="mb-1">
+                    <strong>${item.pair}</strong>: ${item.rate}
+                </div>
+            `).join('');
+        } else if (streamType === 'stocks') {
+            container.innerHTML = data.map(item => `
+                <div class="mb-1">
+                    <strong>${item.ticker}</strong>: $${item.close}
+                </div>
+            `).join('');
+        } else if (streamType === 'sentiment') {
+            container.innerHTML = data.map(item => `
+                <div class="mb-2 p-2 border border-secondary rounded">
+                    <strong>${item.asset}</strong><br>
+                    Score: ${item.sentiment_score}<br>
+                    <small class="text-muted">${item.title?.substring(0, 40)}...</small>
+                </div>
+            `).join('');
+        }
+    }
+
+    async startStream(streamName) {
+        try {
+            const response = await fetch('/api/start-stream/' + streamName, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            });
+            const result = await response.json();
+            
+            this.showToast(result.message, result.status === 'success' ? 'success' : 'danger');
+            this.updateStreamStatus();
+            
+        } catch (error) {
+            this.showToast('Failed to start stream', 'danger');
+        }
+    }
+
+    async stopStream(streamName) {
+        try {
+            const response = await fetch('/api/stop-stream/' + streamName, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            });
+            const result = await response.json();
+            
+            this.showToast(result.message, result.status === 'success' ? 'success' : 'danger');
+            this.updateStreamStatus();
+            
+        } catch (error) {
+            this.showToast('Failed to stop stream', 'danger');
+        }
+    }
+
+    async startAllStreams() {
+        const streams = ['forex', 'stocks', 'sentiment'];
+        for (const stream of streams) {
+            await this.startStream(stream);
+            await new Promise(resolve => setTimeout(resolve, 1000));
+        }
+        this.showToast('Running all data collection...', 'info');
+    }
+
+    async stopAllStreams() {
+        try {
+            const response = await fetch('/api/stop-all-streams', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            });
+            const result = await response.json();
+            this.showToast(result.message, 'info');
+            this.updateStreamStatus();
+        } catch (error) {
+            this.showToast('Failed to stop all streams', 'danger');
+        }
+    }
+
+    showToast(message, type = 'info') {
+        // Simple alert instead of toast for now
+        alert(`${type.toUpperCase()}: ${message}`);
+    }
+}
+
+// Global functions
+function startStream(streamName) {
+    if (window.dataStreamManager) {
+        window.dataStreamManager.startStream(streamName);
+    }
+}
+
+function stopStream(streamName) {
+    if (window.dataStreamManager) {
+        window.dataStreamManager.stopStream(streamName);
+    }
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+    window.dataStreamManager = new DataStreamManager();
+});
+</script>
+{% endblock %}

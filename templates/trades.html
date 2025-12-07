@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header border-secondary d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-graph-up me-2"></i>Trade Management
+                    </h5>
+                    <div>
+                        <button class="btn btn-sm btn-outline-info me-2" id="refreshTrades">
+                            <i class="bi bi-arrow-clockwise"></i> Refresh
+                        </button>
+                        <button class="btn btn-sm btn-outline-success" id="generateReport">
+                            <i class="bi bi-file-earmark-text"></i> Generate Report
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Search and Filter -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-search"></i>
+                                </span>
+                                <input type="text" class="form-control" id="tradeSearch" placeholder="Search by symbol or signal...">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" id="tradeFilter">
+                                <option value="all">All Trades</option>
+                                <option value="open">Open Only</option>
+                                <option value="closed">Closed Only</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-outline-info w-100" onclick="tradesManager.exportTrades()">
+                                <i class="bi bi-download"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Open Trades -->
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2 mb-3">
+                            <i class="bi bi-hourglass-split me-2"></i>Open Trades
+                            <span class="badge bg-warning ms-2" id="openTradesCount">0</span>
+                        </h6>
+                        <div id="openTradesContainer">
+                            <div class="text-center py-3">
+                                <div class="loading mx-auto mb-2"></div>
+                                <p class="text-muted">Loading open trades...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Trade History -->
+                    <div>
+                        <h6 class="border-bottom pb-2 mb-3">
+                            <i class="bi bi-clock-history me-2"></i>Recent Trade History
+                            <span class="badge bg-secondary ms-2" id="historyTradesCount">0</span>
+                        </h6>
+                        <div id="tradeHistoryContainer">
+                            <div class="text-center py-3">
+                                <div class="loading mx-auto mb-2"></div>
+                                <p class="text-muted">Loading trade history...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/trades.js') }}"></script>
+{% endblock %}

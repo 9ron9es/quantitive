@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% if initial_data %}
+<script>
+    window.__INITIAL_DASHBOARD__ = {{ initial_data | safe }};
+</script>
+{% else %}
+<script>
+    window.__INITIAL_DASHBOARD__ = {"success": false, "error": "No initial data available"};
+</script>
+{% endif %}
+<div class="dashboard-grid">
+    <section class="card hero-card">
+        <div class="card-body">
+            <div class="row align-items-center g-4">
+                <div class="col-xl-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="status-indicator" id="systemStatus"></div>
+                        <div>
+                            <div class="text-uppercase small text-muted mb-1">System Pulse</div>
+                            <h4 class="mb-0" id="statusText">Calibrating...</h4>
+                            <small id="statusSubtext" class="text-muted">Awaiting feed</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-4 text-center">
+                    <div id="tradingMode">
+                        <span class="badge badge-soft" id="modeBadge">DEMO MODE</span>
+                        <div class="mt-2">
+                            <small class="text-muted d-block" id="modeText">Initialising Core</small>
+                            <small class="text-muted" id="systemPulse">--</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-4 text-xl-end">
+                    <div class="btn-group flex-wrap" role="group">
+                        <button class="btn btn-primary btn-lg quick-action" id="startTrading">
+                            <i class="bi bi-play-fill me-1"></i>Start
+                        </button>
+                        <button class="btn btn-outline-warning btn-lg quick-action" id="stopTrading">
+                            <i class="bi bi-pause-fill me-1"></i>Pause
+                        </button>
+                        <button class="btn btn-outline-danger btn-lg quick-action" id="emergencyStop">
+                            <i class="bi bi-lightning-charge me-1"></i>Kill Switch
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Progress Bar Section -->
+            <div id="progressSection" class="mt-4" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span id="progressTitle" class="text-muted small">Initializing System...</span>
+                    <span id="progressPercentage" class="badge bg-primary">0%</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                    <div id="progressBar" class="progress-bar bg-success progress-bar-striped progress-bar-animated" 
+                         role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <div class="d-flex justify-content-between mt-2">
+                    <small id="stage1" class="text-muted">Initializing</small>
+                    <small id="stage2" class="text-muted">Starting Streams</small>
+                    <small id="stage3" class="text-muted">Loading Scouts</small>
+                    <small id="stage4" class="text-muted">Activating Trading</small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="metrics-grid">
+        <article class="metric-card">
+            <div class="metric-label">Equity Curve</div>
+            <div class="metric-value" id="accountBalance">$0.00</div>
+            <small id="totalPnl">Total P&L: $0.00</small>
+        </article>
+        <article class="metric-card">
+            <div class="metric-label">Win Rate</div>
+            <div class="metric-value" id="winRate">0%</div>
+            <small id="tradeCount">Total Trades: 0</small>
+        </article>
+        <article class="metric-card">
+            <div class="metric-label">Open Exposure</div>
+            <div class="metric-value" id="openTrades">0</div>
+            <small id="dailyTrades">Today: 0 trades</small>
+        </article>
+        <article class="metric-card">
+            <div class="metric-label">Market Sentiment</div>
+            <div class="metric-value" id="sentimentScore">0.00</div>
+            <small id="sentimentLabel">Neutral</small>
+        </article>
+    </section>
+
+    <div class="row g-4">
+        <div class="col-xxl-8">
+            <section class="card glass-panel h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="card-title mb-0"><i class="bi bi-crosshair2 me-2"></i>Mission Control</h5>
+                        <small class="text-muted">Streams, scouts and trading core automation</small>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button class="btn btn-outline-success btn-sm stream-control" data-stream="all" data-action="start">
+                            <i class="bi bi-lightning-charge"></i> Ignite Streams
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm stream-control" data-stream="all" data-action="stop">
+                            <i class="bi bi-stop-circle"></i> Halt Streams
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="streamStatusGrid" class="stream-grid"></div>
+                </div>
+            </section>
+        </div>
+        <div class="col-xxl-4">
+            <section class="card glass-panel h-100">
+                <div class="card-header">
+                    <h5 class="card-title mb-0"><i class="bi bi-exclamation-diamond me-2"></i>Risk Matrix</h5>
+                </div>
+                <div class="card-body">
+                    <div class="risk-grid" id="riskMatrix">
+                        <p class="text-muted small mb-0">Awaiting risk telemetry...</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-xxl-8">
+            <section class="card neon-card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center border-info">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-droplet-half me-2"></i>TJR Liquidity Intelligence
+                    </h5>
+                    <div class="d-flex gap-2 align-items-center">
+                        <label class="small text-muted">Asset</label>
+                        <select class="form-select form-select-sm w-auto" id="tjrAssetSelector">
+                            <option value="crypto">Crypto</option>
+                            <option value="forex">Forex</option>
+                            <option value="stocks">Stocks</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center mb-3">
+                        <div class="col-md-4 mb-3 mb-md-0">
+                            <small class="text-muted text-uppercase">Bias</small>
+                            <h3 class="mb-0" id="tjrBias">Neutral</h3>
+                            <small id="tjrPressure" class="text-muted">Pressure: -</small>
+                        </div>
+                        <div class="col-md-4 mb-3 mb-md-0">
+                            <small class="text-muted text-uppercase">Confidence</small>
+                            <h3 class="mb-0" id="tjrConfidence">0%</h3>
+                            <small id="tjrSession" class="text-muted">Session: -</small>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted text-uppercase">Action</small>
+                            <h3 class="mb-0" id="tjrAction">No trade</h3>
+                            <small id="tjrSymbol" class="text-muted">-</small>
+                        </div>
+                    </div>
+                    <p class="text-muted mb-3" id="tjrNarrative">Waiting for liquidity story...</p>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-uppercase text-muted small">Structure Map</h6>
+                            <ul class="list-unstyled mb-0" id="tjrLevels">
+                                <li class="text-muted">No data</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-uppercase text-muted small">Order Blocks</h6>
+                            <div id="tjrOrderBlocks" class="mini-scroll">
+                                <small class="text-muted">No blocks detected</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <h6 class="text-uppercase text-muted small">Liquidity Pools</h6>
+                        <div id="tjrPools" class="d-flex gap-2 flex-wrap">
+                            <span class="badge bg-secondary-subtle text-secondary">No pools</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <div class="col-xxl-4">
+            <section class="card neon-card h-100">
+                <div class="card-header border-info">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-clock-history me-2"></i>Session Killzones
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="tjrSessions">
+                        <div class="text-muted text-center">
+                            <small>Waiting for session data...</small>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-xxl-7">
+            <section class="card h-100 glass-panel">
+                <div class="card-header border-secondary d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0"><i class="bi bi-table me-2"></i>Live Market Prices</h5>
+                    <span class="badge bg-secondary-subtle text-muted" id="priceCount">0 assets</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-borderless align-middle" id="pricesTable">
+                            <thead>
+                                <tr>
+                                    <th>Symbol</th>
+                                    <th>Price</th>
+                                    <th>Change</th>
+                                    <th>Volume</th>
+                                    <th>Last Update</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pricesBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <div class="col-xxl-5">
+            <section class="card glass-panel h-100">
+                <div class="card-header border-secondary d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0"><i class="bi bi-bar-chart-steps me-2"></i>Scout System</h5>
+                    <div class="d-flex gap-3">
+                        <span class="text-muted small">Active: <strong id="activeScouts">0</strong></span>
+                        <span class="text-muted small">Confirmed: <strong id="confirmedSignals">0</strong></span>
+                    </div>
+                </div>
+                <div class="card-body" id="scoutSignals">
+                    <div class="text-center text-muted"><small>No active scouts</small></div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-xl-7">
+            <section class="card h-100 glass-panel">
+                <div class="card-header border-secondary">
+                    <h5 class="card-title mb-0"><i class="bi bi-clipboard-data me-2"></i>Recent Activity</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-borderless align-middle" id="activityTable">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Symbol</th>
+                                    <th>Action</th>
+                                    <th>Price</th>
+                                    <th>P&L</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="activityBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <div class="col-xl-5">
+            <section class="card h-100 glass-panel">
+                <div class="card-header border-secondary">
+                    <h5 class="card-title mb-0"><i class="bi bi-broadcast-pin me-2"></i>Alpha Feed</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0" id="alphaFeedList">
+                        <li class="text-muted text-center"><small>Waiting for narratives...</small></li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

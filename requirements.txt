@@ -1,0 +1,73 @@
+# Core Dependencies
+flask>=2.0.1
+flask-sqlalchemy>=2.5.1
+flask-migrate>=3.1.0
+flask-jwt-extended>=4.3.1
+flask-bcrypt>=0.4.3
+flask-cors>=3.0.10
+flask-limiter>=2.4.0
+flask-compress>=1.13
+flask-caching>=2.0.0
+python-dotenv>=0.19.0
+pythonjsonlogger>=2.0.0
+
+# Database
+sqlalchemy>=1.4.0
+alembic>=1.7.0
+psycopg2-binary>=2.9.1  # For PostgreSQL
+sqlalchemy-utils>=0.37.0
+
+# Data Processing
+pandas>=1.3.0
+numpy>=1.21.0
+pandas-ta
+python-dateutil>=2.8.2
+
+# Trading & Market Data
+binance-connector>=1.9.0
+yfinance>=0.1.70
+ccxt>=1.60.0
+ta-lib>=0.4.24
+
+# Sentiment Analysis
+vaderSentiment>=3.3.2
+textblob>=0.17.1
+nltk>=3.6.7
+
+# Machine Learning
+scikit-learn>=1.0.2
+joblib>=1.1.0
+river>=0.10.1
+
+# Visualization
+matplotlib>=3.5.0
+seaborn>=0.11.2
+plotly>=5.5.0
+
+# API & Web
+requests>=2.26.0
+python-socketio>=5.5.0
+eventlet>=0.33.0
+gunicorn>=20.1.0
+
+# Security
+python-jose[cryptography]>=3.3.0
+passlib[bcrypt]>=1.7.4
+python-decouple>=3.6
+
+# Development
+black>=21.12b0
+flake8>=4.0.1
+pytest>=6.2.5
+pytest-cov>=3.0.0
+debugpy>=1.5.1
+
+# Production
+sentry-sdk[flask]>=1.5.0
+prometheus-flask-exporter>=0.20.0
+redis>=4.1.0
+celery>=5.2.3
+
+# Documentation
+sphinx>=4.3.1
+sphinx-rtd-theme>=1.0.0

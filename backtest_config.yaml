@@ -1,0 +1,74 @@
+# Professional Backtest Configuration
+# This file contains default settings for the professional backtesting framework
+
+# Portfolio Configuration
+portfolio:
+  initial_balance: 100000.0      # Starting capital in USD
+  risk_per_trade: 0.02          # Risk per trade (2% of portfolio)
+  max_portfolio_risk: 0.10       # Maximum portfolio risk at any time (10%)
+  benchmark_return: 0.05         # Annual benchmark return for alpha calculation (5%)
+
+# Trading Costs
+costs:
+  commission: 0.001              # Commission rate (0.1%)
+  slippage: 0.0005               # Slippage rate (0.05%)
+  min_trade_size: 100.0          # Minimum trade size in USD
+
+# Signal Generation
+signals:
+  lookback_period: 100           # Days for indicator calculations
+  min_confidence_threshold: 0.3  # Minimum signal confidence to execute
+  
+  # Unified signal weights (.
+  unified.
+  unified’S
+ __;_weights:
+    
+  crt: 0.25                      # CRT analysis weight
+  liquidity: 0.25               # Liquidity pools/sweeps weight
+  order_blocks: 0.20            # Order blocks weight
+  ml: 0.30                      # Machine learning weight
+  
+  # Scout mode settings
+  scout_mode:
+    enabled: true
+    scout_size_usd: 10           # Small test trade size
+    confirmation_profit_pct: 1.0 # Signal confirmed at 1% profit
+    max_scout_time_minutes: 30
+    min_ml_confidence: 0.65      # Minimum ML confidence for scout trades
+
+# Risk Management
+risk_management:
+  max_risk_per_trade: 0.02      # 2% risk per trade
+  rr_ratio: 2.0                  # Risk:Reward ratio (1:2)
+  atr_multiplier_sl: 1.5         # ATR multiplier for stop loss
+  atr_multiplier_tp: 3.0         # ATR multiplier for take profit
+  max_trade_duration_days: 30   # Maximum days to hold a position
+  
+# Performance Metrics
+metrics:
+  calculate_all: true            # Calculate all available metrics
+  include_benchmarks: true       # Include benchmark comparisons
+  monthly_analysis: true         # Include monthly returns analysis
+  
+# Visualization
+visualization:
+  create_dashboard: true         # Create comprehensive dashboard
+  create_charts: true           # Create individual charts
+  chart_format: "html"          # Chart format: html, png, or both
+  include_price_chart: true     # Include price chart with trade markers
+  interactive_charts: true       # Use interactive charts (plotly)
+
+# Output Settings
+output:
+  save_trades: true             # Save detailed trade history
+  save_equity_curve: true       # Save equity curve data
+  save_metrics: true            # Save performance metrics
+  timestamp_files: true         # Add timestamp to output filenames
+  
+# Data Processing
+data:
+  require_ohlc: true           # Require OHLC data
+  fill_missing_data: true       # Fill missing OHLC values
+  validate_data: true           # Validate data integrity
+  timezone_handling: "utc"      # Timezone handling: utc, local, or preserve

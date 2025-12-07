@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card">
+                <div class="card-header border-secondary">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-gear me-2"></i>System Settings
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Operational Mode -->
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2 mb-3">
+                            <i class="bi bi-toggles me-2"></i>Operational Mode
+                        </h6>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="tradingMode" checked>
+                            <label class="form-check-label" for="tradingMode">Trading Bot (uncheck for Pure Signal mode)</label>
+                        </div>
+                        <div class="form-text">Switch between fully automated trading and signal generation only.</div>
+                        <div class="mt-3">
+                            <label for="signalConfirmationProfit" class="form-label">Signal Confirmation Profit (%)</label>
+                            <input type="number" class="form-control" id="signalConfirmationProfit" value="1" step="0.1">
+                            <div class="form-text">In Pure Signal mode, a signal is confirmed when a scout trade reaches this profit percentage.</div>
+                        </div>
+                    </div>
+
+                    <!-- Add this section to your settings.html after the Trading Parameters section -->
+<div class="mb-4">
+    <h6 class="border-bottom pb-2 mb-3">
+        <i class="bi bi-wallet2 me-2"></i>Account Balance
+    </h6>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Current Balance ($)</label>
+            <div class="input-group">
+                <span class="input-group-text">$</span>
+                <input type="number" class="form-control" id="currentBalance" value="10000" step="100">
+                <button class="btn btn-outline-success" type="button" id="updateBalanceBtn">
+                    Update
+                </button>
+            </div>
+            <div class="form-text">Set your current account balance</div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-body py-2">
+                    <small class="text-muted">Quick Actions</small><br>
+                    <button class="btn btn-sm btn-outline-primary mt-1" onclick="setBalance(10000)">$10,000</button>
+                    <button class="btn btn-sm btn-outline-primary mt-1" onclick="setBalance(25000)">$25,000</button>
+                    <button class="btn btn-sm btn-outline-primary mt-1" onclick="setBalance(50000)">$50,000</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+                    <!-- Trading Parameters -->
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2 mb-3">Trading Parameters</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Target Profit per Trade ($)</label>
+                                <input type="number" class="form-control" id="targetProfitPerTrade" value="100">
+                                <div class="form-text">Desired profit for each confirmed trade</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Daily Profit Target ($)</label>
+                                <input type="number" class="form-control" id="dailyProfitTarget" value="500">
+                                <div class="form-text">Daily profit goal</div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="timeframe" class="form-label">Timeframe</label>
+                                <select class="form-select" id="timeframe">
+                                    <option value="1m">1 Minute</option>
+                                    <option value="5m" selected>5 Minutes</option>
+                                    <option value="15m">15 Minutes</option>
+                                    <option value="1h">1 Hour</option>
+                                    <option value="4h">4 Hours</option>
+                                    <option value="1d">1 Day</option>
+                                </select>
+                                <div class="form-text">Select the timeframe for analysis to reduce market noise.</div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="scoutMonitoringTime" class="form-label">Scout Monitoring Time (minutes)</label>
+                                <input type="number" class="form-control" id="scoutMonitoringTime" value="30" step="1">
+                                <div class="form-text">How long to monitor a scout trade before it times out.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="rewardRiskRatio" class="form-label">Reward/Risk Ratio</label>
+                                <input type="number" class="form-control" id="rewardRiskRatio" value="3.0" step="0.1">
+                                <div class="form-text">The desired reward/risk ratio for trades.</div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="atrMultiplier" class="form-label">ATR Multiplier for Stop Loss</label>
+                                <input type="number" class="form-control" id="atrMultiplier" value="1.5" step="0.1">
+                                <div class="form-text">The multiplier for the Average True Range (ATR) to set the stop loss.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Scout System Settings -->
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2 mb-3">Scout System Settings</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Scout Position Size ($)</label>
+                                <input type="number" class="form-control" id="scoutSizeUsd" value="10" min="1" max="50">
+                                <div class="form-text">Fixed USD amount for scout trades</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Scout Position Size (%)</label>
+                                <input type="number" class="form-control" id="scoutTradeSizePercent" value="2" min="0.1" max="100" step="0.1">
+                                <div class="form-text">Scout trade size as a percentage of normal trade size.</div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Minimum Profit Confirmation ($)</label>
+                                <input type="number" class="form-control" id="scoutMinProfit" value="5" min="1" max="50">
+                                <div class="form-text">Minimum profit in USD to confirm signal</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Scout Profit Threshold (%)</label>
+                                <input type="number" class="form-control" id="scoutProfitThreshold" value="50" min="1" max="100" step="1">
+                                <div class="form-text">Scout must achieve at least this percentage of TP to be successful.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Asset Selection -->
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2 mb-3">Asset Selection</h6>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="tradeCrypto" checked>
+                                    <label class="form-check-label" for="tradeCrypto">
+                                        Trade Cryptocurrency
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="tradeStocks" checked>
+                                    <label class="form-check-label" for="tradeStocks">
+                                        Trade Stocks
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="tradeForex" checked>
+                                    <label class="form-check-label" for="tradeForex">
+                                        Trade Forex
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Risk Management -->
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2 mb-3">Risk Management</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Max Daily Loss (%)</label>
+                                <input type="number" class="form-control" id="maxDailyLoss" value="2" min="0.1" max="10" step="0.1">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Max Consecutive Losses</label>
+                                <input type="number" class="form-control" id="maxConsecutiveLosses" value="3" min="1" max="10">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2 mb-3">System Actions</h6>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button class="btn btn-primary" id="saveSettings">
+                                <i class="bi bi-check-circle me-1"></i>Save Settings
+                            </button>
+                            <button class="btn btn-outline-warning" id="resetSettings">
+                                <i class="bi bi-arrow-clockwise me-1"></i>Reset to Defaults
+                            </button>
+                            <button class="btn btn-outline-info" id="exportConfig">
+                                <i class="bi bi-download me-1"></i>Export Configuration
+                            </button>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Global functions for quick balance setting
+function setBalance(amount) {
+    document.getElementById('currentBalance').value = amount;
+    if (window.settingsManager) {
+        window.settingsManager.updateAccountBalance(amount);
+    }
+}
+
+
+</script>
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+{% endblock %}

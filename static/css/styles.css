@@ -1,0 +1,21 @@
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 15px;
+    border-radius: 4px;
+    z-index: 1000;
+    display: none;
+}
+
+.notification.error {
+    background-color: #ff5252;
+    color: white;
+    border: 1px solid #ff0000;
+}
+
+.notification.info {
+    background-color: #2196F3;
+    color: white;
+    border: 1px solid #0b7dda;
+}

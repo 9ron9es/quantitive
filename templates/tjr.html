@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TJR Liquidity Analysis - Quantitive</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script defer src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <style>
+        .tjr-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .liquidity-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .liquidity-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .asset-type-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        .crypto-badge { background: #f39c12; color: #000; }
+        .forex-badge { background: #27ae60; color: #fff; }
+        .stocks-badge { background: #3498db; color: #fff; }
+        
+        .pool-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+        
+        .pool-strong { background: #27ae60; }
+        .pool-medium { background: #f39c12; }
+        .pool-weak { background: #e74c3c; }
+        
+        .sweep-indicator {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .sweep-bullish { background: rgba(39, 174, 96, 0.2); color: #27ae60; }
+        .sweep-bearish { background: rgba(231, 76, 60, 0.2); color: #e74c3c; }
+        
+        .price-display {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        
+        .metric-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 3rem;
+        }
+        
+        .stats-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .stats-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .filter-section {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body class="app-shell" data-theme="dark">
+    <!-- Navigation (same as base.html) -->
+    <nav class="navbar navbar-expand-lg app-nav border-bottom border-opacity-25">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold tracking-tight" href="/">
+                <span class="brand-icon me-2"><i class="bi bi-activity"></i></span>
+                Quantitive
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto nav-gradient">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/"><i class="bi bi-house me-1"></i>Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard"><i class="bi bi-speedometer me-1"></i>Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/pricing"><i class="bi bi-tag me-1"></i>Pricing</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/api-docs"><i class="bi bi-code-slash me-1"></i>API Docs</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex gap-2">
+                        <a href="/login" class="btn btn-outline-light btn-sm">Login</a>
+                        <a href="/pricing" class="btn btn-primary btn-sm">Get Started</a>
+                    </div>
+                    <div class="theme-toggle form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" id="theme-toggle">
+                            <label class="form-check-label" for="theme-toggle">
+                            <i class="bi bi-sun-fill"></i>
+                            <i class="bi bi-moon-fill"></i>
+                            </label>
+                    </div>
+                    <button class="btn btn-outline-secondary btn-sm d-none d-md-flex" id="commandPaletteBtn" data-bs-toggle="modal" data-bs-target="#commandPalette">
+                        <i class="bi bi-stars me-1"></i>Command
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Command palette -->
+    <div class="modal fade" id="commandPalette" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content glass-panel">
+                <div class="modal-header border-secondary-subtle">
+                    <div class="w-100">
+                        <div class="input-group palette-input">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input type="text" class="form-control" id="commandSearch" placeholder="Navigate or trigger an action... (e.g. 'start trading')">
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="commandResults" class="command-results"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed top-0 end-0 p-3" id="globalToastContainer"></div>
+
+    <main class="container-fluid py-4">
+        <!-- Header -->
+        <div class="tjr-header" data-aos="fade-up">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="text-white mb-3">
+                        <i class="bi bi-water me-3"></i>TJR Liquidity Analysis
+                    </h1>
+                    <p class="text-white-50 mb-0">
+                        Advanced liquidity pool and sweep detection across all asset classes. 
+                        Identify institutional order blocks and smart money activity.
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button class="btn btn-light btn-lg" onclick="refreshTJRData()">
+                        <i class="bi bi-arrow-clockwise me-2"></i>Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="row mb-4" data-aos="fade-up" data-aos-delay="100">
+            <div class="col-md-2">
+                <div class="stats-card">
+                    <div class="stats-value" id="totalPairs">0</div>
+                    <div class="text-white-50">Total Pairs</div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stats-card">
+                    <div class="stats-value text-success" id="safeSignals">0</div>
+                    <div class="text-white-50">Safe Signals</div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stats-card">
+                    <div class="stats-value text-warning" id="avgConfidence">0%</div>
+                    <div class="text-white-50">Avg Confidence</div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stats-card">
+                    <div class="stats-value text-danger" id="highRiskCount">0</div>
+                    <div class="text-white-50">High Risk</div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stats-card">
+                    <div class="stats-value text-info" id="mediumRiskCount">0</div>
+                    <div class="text-white-50">Medium Risk</div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stats-card">
+                    <div class="stats-value text-success" id="lowRiskCount">0</div>
+                    <div class="text-white-50">Low Risk</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-section" data-aos="fade-up" data-aos-delay="200">
+            <div class="row align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label text-white">Asset Type</label>
+                    <select class="form-select bg-dark text-white border-secondary" id="assetFilter">
+                        <option value="">All Assets</option>
+                        <option value="crypto">Crypto</option>
+                        <option value="forex">Forex</option>
+                        <option value="stocks">Stocks</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-white">Pool Strength</label>
+                    <select class="form-select bg-dark text-white border-secondary" id="poolFilter">
+                        <option value="">All Levels</option>
+                        <option value="strong">Strong Only</option>
+                        <option value="medium">Medium+</option>
+                        <option value="weak">All</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-white">Safety Level</label>
+                    <select class="form-select bg-dark text-white border-secondary" id="safetyFilter">
+                        <option value="">All Levels</option>
+                        <option value="safe">Safe Only</option>
+                        <option value="medium">Medium+ Safety</option>
+                        <option value="low">All</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-primary w-100" onclick="applyFilters()">
+                        <i class="bi bi-funnel me-2"></i>Apply Filters
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div class="loading-spinner" id="loadingSpinner">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3 text-white-50">Analyzing liquidity pools...</p>
+        </div>
+
+        <!-- Results -->
+        <div id="tjrResults">
+            <!-- Results will be populated here -->
+        </div>
+    </main>
+
+    <footer class="app-footer border-top border-opacity-25 py-3 mt-5">
+        <div class="container-fluid d-flex flex-wrap justify-content-between small text-muted">
+            <span>NEED MONEY v2.5 · Liquidity-first automated trading stack</span>
+            <span id="lastUpdate">Last Sync: <span id="updateTime">Never</span></span>
+    </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+
+        let allData = [];
+        let filteredData = [];
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTJRData();
+        });
+
+        function loadTJRData() {
+            document.getElementById('loadingSpinner').style.display = 'block';
+            document.getElementById('tjrResults').innerHTML = '';
+            
+            fetch('/api/tjr-liquidity')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        allData = data.data;
+                        filteredData = [...allData];
+                        updateStatistics(data);
+                        renderResults(filteredData);
+                    } else {
+                        showError('Failed to load TJR liquidity data');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading TJR data:', error);
+                    showError('Error loading TJR liquidity data');
+                })
+                .finally(() => {
+                    document.getElementById('loadingSpinner').style.display = 'none';
+                });
+        }
+
+        function refreshTJRData() {
+            loadTJRData();
+        }
+
+        function updateStatistics(data) {
+            document.getElementById('totalPairs').textContent = data.total_pairs;
+            document.getElementById('safeSignals').textContent = data.safe_signals || 0;
+            document.getElementById('avgConfidence').textContent = Math.round(data.avg_confidence * 100) + '%';
+            
+            // Risk metrics
+            const riskMetrics = data.risk_metrics || {};
+            document.getElementById('highRiskCount').textContent = riskMetrics.high_risk_count || 0;
+            document.getElementById('mediumRiskCount').textContent = riskMetrics.medium_risk_count || 0;
+            document.getElementById('lowRiskCount').textContent = riskMetrics.low_risk_count || 0;
+        }
+
+        function renderResults(data) {
+            const resultsContainer = document.getElementById('tjrResults');
+            
+            if (data.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="bi bi-search text-white-50" style="font-size: 3rem;"></i>
+                        <p class="text-white-50 mt-3">No liquidity data found matching your criteria</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            data.forEach(item => {
+                html += createLiquidityCard(item);
+            });
+            
+            resultsContainer.innerHTML = html;
+            
+            // Re-initialize AOS for new elements
+            AOS.refresh();
+        }
+
+        function createLiquidityCard(item) {
+            const analysis = item.analysis;
+            const assetClass = item.asset_type;
+            const safety = analysis.safety || {};
+            
+            // Determine best pool
+            let bestPool = null;
+            let poolIndicator = 'pool-weak';
+            let poolStrength = 'Weak';
+            
+            if (analysis.liquidity_pools && analysis.liquidity_pools.length > 0) {
+                bestPool = analysis.liquidity_pools[0]; // Already sorted by quality
+                if (bestPool.strength === 'strong') {
+                    poolIndicator = 'pool-strong';
+                    poolStrength = 'Strong';
+                } else if (bestPool.strength === 'medium') {
+                    poolIndicator = 'pool-medium';
+                    poolStrength = 'Medium';
+                }
+            }
+            
+            // Check for sweeps (using recent_sweeps)
+            let sweepInfo = '';
+            if (analysis.recent_sweeps && analysis.recent_sweeps.length > 0) {
+                const latestSweep = analysis.recent_sweeps[0];
+                const sweepClass = latestSweep.direction === 'bullish' ? 'sweep-bullish' : 'sweep-bearish';
+                const sweepIcon = latestSweep.direction === 'bullish' ? 'bi-arrow-up' : 'bi-arrow-down';
+                sweepInfo = `<span class="sweep-indicator ${sweepClass}"><i class="bi ${sweepIcon}"></i> ${latestSweep.direction}</span>`;
+            }
+            
+            // Safety indicator
+            const safetyScore = safety.safety_score || 0;
+            const isSafe = safety.is_safe || false;
+            const riskLevel = safety.risk_level || 'UNKNOWN';
+            
+            let safetyClass = 'bg-danger';
+            let safetyIcon = 'bi-shield-exclamation';
+            if (isSafe) {
+                safetyClass = 'bg-success';
+                safetyIcon = 'bi-shield-check';
+            } else if (riskLevel === 'MEDIUM') {
+                safetyClass = 'bg-warning';
+                safetyIcon = 'bi-shield';
+            }
+            
+            // Warnings
+            let warningsHtml = '';
+            if (safety.warnings && safety.warnings.length > 0) {
+                warningsHtml = `
+                    <div class="mt-2">
+                        <small class="text-warning">
+                            <i class="bi bi-exclamation-triangle me-1"></i>
+                            ${safety.warnings.join('; ')}
+                        </small>
+                    </div>
+                `;
+            }
+            
+            return `
+                <div class="liquidity-card ${isSafe ? '' : 'border-warning'}" data-aos="fade-up">
+                    <div class="row align-items-center">
+                        <div class="col-md-2">
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="asset-type-badge ${assetClass}-badge me-2">${assetClass.toUpperCase()}</span>
+                                <span class="badge ${safetyClass} text-white">
+                                    <i class="bi ${safetyIcon} me-1"></i>${safetyScore}/10
+                                </span>
+                            </div>
+                            <h5 class="text-white mb-1">${item.symbol}</h5>
+                            <div class="price-display">$${item.current_price.toFixed(4)}</div>
+                            ${warningsHtml}
+                        </div>
+                        
+                        <div class="col-md-2">
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="pool-indicator ${poolIndicator}"></span>
+                                <span class="text-white">${poolStrength} Pool</span>
+                            </div>
+                            ${bestPool ? `
+                                <div class="metric-value text-white-50">Price: $${bestPool.price.toFixed(4)}</div>
+                                <div class="metric-value text-white-50">Quality: ${Math.round(bestPool.quality * 100)}%</div>
+                                <div class="metric-value text-white-50">Touches: ${bestPool.touches}</div>
+                            ` : '<div class="text-white-50">No pools detected</div>'}
+                        </div>
+                        
+                        <div class="col-md-2">
+                            <div class="text-white mb-2">Signal</div>
+                            <div class="metric-value text-white-50">Bias: ${analysis.bias || 'Neutral'}</div>
+                            <div class="metric-value text-white-50">Confidence: ${Math.round((analysis.confidence || 0) * 100)}%</div>
+                            <div class="metric-value text-white-50">Session: ${analysis.session || 'Unknown'}</div>
+                            ${sweepInfo}
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <div class="text-white mb-2">Market Structure</div>
+                            ${analysis.structure ? `
+                                ${analysis.structure.range ? `<div class="metric-value text-white-50">Range: $${analysis.structure.range_low?.toFixed(4) || 'N/A'} - $${analysis.structure.range_high?.toFixed(4) || 'N/A'}</div>` : ''}
+                                <div class="metric-value text-white-50">Position: ${Math.round((analysis.structure.range_position || 0) * 100)}%</div>
+                                <div class="metric-value text-white-50">Pressure: ${analysis.liquidity_pressure || 'Unknown'}</div>
+                            ` : '<div class="text-white-50">Structure analysis unavailable</div>'}
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <div class="text-white mb-2">Risk Assessment</div>
+                            <div class="metric-value text-white-50">Risk Level: ${riskLevel}</div>
+                            <div class="metric-value text-white-50">Order Blocks: ${analysis.order_blocks?.length || 0}</div>
+                            <div class="metric-value text-white-50">Recommended: ${analysis.recommended_action || 'HOLD'}</div>
+                            ${isSafe ? '<div class="text-success small mt-1"><i class="bi bi-check-circle me-1"></i>Safe to trade</div>' : '<div class="text-warning small mt-1"><i class="bi bi-exclamation-triangle me-1"></i>Exercise caution</div>'}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function applyFilters() {
+            const assetFilter = document.getElementById('assetFilter').value;
+            const poolFilter = document.getElementById('poolFilter').value;
+            const safetyFilter = document.getElementById('safetyFilter').value;
+            
+            filteredData = allData.filter(item => {
+                // Asset type filter
+                if (assetFilter && item.asset_type !== assetFilter) return false;
+                
+                // Pool strength filter
+                if (poolFilter && item.analysis.liquidity_pools) {
+                    const hasStrong = item.analysis.liquidity_pools.some(p => p.strength === 'strong');
+                    const hasMedium = item.analysis.liquidity_pools.some(p => p.strength === 'medium');
+                    
+                    if (poolFilter === 'strong' && !hasStrong) return false;
+                    if (poolFilter === 'medium' && !hasStrong && !hasMedium) return false;
+                }
+                
+                // Safety filter
+                if (safetyFilter && item.analysis.safety) {
+                    const safety = item.analysis.safety;
+                    const isSafe = safety.is_safe;
+                    const riskLevel = safety.risk_level;
+                    
+                    if (safetyFilter === 'safe' && !isSafe) return false;
+                    if (safetyFilter === 'medium' && riskLevel === 'HIGH') return false;
+                }
+                
+                return true;
+            });
+            
+            renderResults(filteredData);
+        }
+
+        function showError(message) {
+            document.getElementById('tjrResults').innerHTML = `
+                <div class="alert alert-danger" role="alert">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    ${message}
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
