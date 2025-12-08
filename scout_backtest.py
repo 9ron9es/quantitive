@@ -10,7 +10,18 @@ from logger import get_logger
 from river import linear_model, preprocessing
 import pandas_ta as pta
 from dotenv import load_dotenv
-from binance import ThreadedWebsocketManager
+# Fix Binance import - try different import methods
+try:
+    from binance.websocket.manager import ThreadedWebsocketManager
+except ImportError:
+    try:
+        from binance import ThreadedWebsocketManager
+    except ImportError:
+        try:
+            from binance.websocket import ThreadedWebsocketManager
+        except ImportError:
+            ThreadedWebsocketManager = None
+            print("Warning: ThreadedWebsocketManager not available. Install python-binance package.")
 import yfinance as yf
 import requests
 import re

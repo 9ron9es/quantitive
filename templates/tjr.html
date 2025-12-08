@@ -319,8 +319,9 @@
             fetch('/api/tjr-liquidity')
                 .then(response => response.json())
                 .then(data => {
+                    console.log('TJR Response:', data);
                     if (data.success) {
-                        allData = data.data;
+                        allData = data.data || data; // Handle both formats
                         filteredData = [...allData];
                         updateStatistics(data);
                         renderResults(filteredData);
@@ -342,9 +343,9 @@
         }
 
         function updateStatistics(data) {
-            document.getElementById('totalPairs').textContent = data.total_pairs;
+            document.getElementById('totalPairs').textContent = data.total_pairs || 0;
             document.getElementById('safeSignals').textContent = data.safe_signals || 0;
-            document.getElementById('avgConfidence').textContent = Math.round(data.avg_confidence * 100) + '%';
+            document.getElementById('avgConfidence').textContent = Math.round((data.avg_confidence || 0) * 100) + '%';
             
             // Risk metrics
             const riskMetrics = data.risk_metrics || {};
@@ -378,8 +379,8 @@
         }
 
         function createLiquidityCard(item) {
-            const analysis = item.analysis;
-            const assetClass = item.asset_type;
+            const analysis = item.analysis || {};
+            const assetClass = item.asset_type || 'unknown';
             const safety = analysis.safety || {};
             
             // Determine best pool
@@ -445,8 +446,8 @@
                                     <i class="bi ${safetyIcon} me-1"></i>${safetyScore}/10
                                 </span>
                             </div>
-                            <h5 class="text-white mb-1">${item.symbol}</h5>
-                            <div class="price-display">$${item.current_price.toFixed(4)}</div>
+                            <h5 class="text-white mb-1">${item.symbol || 'Unknown'}</h5>
+                            <div class="price-display">$${(item.current_price || 0).toFixed(4)}</div>
                             ${warningsHtml}
                         </div>
                         
@@ -456,9 +457,9 @@
                                 <span class="text-white">${poolStrength} Pool</span>
                             </div>
                             ${bestPool ? `
-                                <div class="metric-value text-white-50">Price: $${bestPool.price.toFixed(4)}</div>
-                                <div class="metric-value text-white-50">Quality: ${Math.round(bestPool.quality * 100)}%</div>
-                                <div class="metric-value text-white-50">Touches: ${bestPool.touches}</div>
+                                <div class="metric-value text-white-50">Price: $${(bestPool.price || 0).toFixed(4)}</div>
+                                <div class="metric-value text-white-50">Quality: ${Math.round((bestPool.quality || 0) * 100)}%</div>
+                                <div class="metric-value text-white-50">Touches: ${bestPool.touches || 0}</div>
                             ` : '<div class="text-white-50">No pools detected</div>'}
                         </div>
                         
@@ -473,7 +474,7 @@
                         <div class="col-md-3">
                             <div class="text-white mb-2">Market Structure</div>
                             ${analysis.structure ? `
-                                ${analysis.structure.range ? `<div class="metric-value text-white-50">Range: $${analysis.structure.range_low?.toFixed(4) || 'N/A'} - $${analysis.structure.range_high?.toFixed(4) || 'N/A'}</div>` : ''}
+                                ${analysis.structure.range ? `<div class="metric-value text-white-50">Range: $${(analysis.structure.range_low || 0).toFixed(4)} - $${(analysis.structure.range_high || 0).toFixed(4)}</div>` : ''}
                                 <div class="metric-value text-white-50">Position: ${Math.round((analysis.structure.range_position || 0) * 100)}%</div>
                                 <div class="metric-value text-white-50">Pressure: ${analysis.liquidity_pressure || 'Unknown'}</div>
                             ` : '<div class="text-white-50">Structure analysis unavailable</div>'}
@@ -482,7 +483,7 @@
                         <div class="col-md-3">
                             <div class="text-white mb-2">Risk Assessment</div>
                             <div class="metric-value text-white-50">Risk Level: ${riskLevel}</div>
-                            <div class="metric-value text-white-50">Order Blocks: ${analysis.order_blocks?.length || 0}</div>
+                            <div class="metric-value text-white-50">Order Blocks: ${(analysis.order_blocks || []).length}</div>
                             <div class="metric-value text-white-50">Recommended: ${analysis.recommended_action || 'HOLD'}</div>
                             ${isSafe ? '<div class="text-success small mt-1"><i class="bi bi-check-circle me-1"></i>Safe to trade</div>' : '<div class="text-warning small mt-1"><i class="bi bi-exclamation-triangle me-1"></i>Exercise caution</div>'}
                         </div>

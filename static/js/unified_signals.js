@@ -29,9 +29,12 @@ class UnifiedSignalsManager {
         this.isUpdating = true;
 
         try {
+            console.log('Updating unified signals...');
+            
             // Get unified signals status
             const statusResponse = await fetch('/api/unified-signals/status');
             const statusData = await statusResponse.json();
+            console.log('Status response:', statusData);
 
             if (statusData.success && statusData.available) {
                 this.updateStatusDisplay(statusData);
@@ -39,16 +42,21 @@ class UnifiedSignalsManager {
                 // Get scout data (includes unified signals)
                 const scoutResponse = await fetch('/api/scout-data');
                 const scoutData = await scoutResponse.json();
+                console.log('Scout data response:', scoutData);
                 
-                if (scoutData.success) {
+                if (scoutData.status === 'success' || scoutData.success) {
                     this.updateScoutDisplay(scoutData);
                     this.updateConfirmedSignals(scoutData.confirmed_signals || []);
+                } else {
+                    console.error('Scout data API returned error:', scoutData);
                 }
             } else {
+                console.log('Unified signals not available:', statusData);
                 this.showUnifiedSignalsUnavailable();
             }
         } catch (error) {
             console.error('Error updating unified signals:', error);
+            this.showUnifiedSignalsUnavailable();
         } finally {
             this.isUpdating = false;
         }

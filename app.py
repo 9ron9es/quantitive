@@ -1611,27 +1611,34 @@ def api_scout_data():
                 prices = get_latest_prices()
                 confirmed = unified_generator.monitor_scout_trades(prices)
             except Exception as e:
-                print(f"Warning: Could not monitor scout trades: {e}")
+                logger.warning(f"Could not monitor scout trades: {e}")
             
             # Get active scouts and confirmed signals from generator
             active_scouts = []
             confirmed_signals = []
             
+            # Debug: Log scout trades count
+            logger.debug(f"Total scout trades in generator: {len(unified_generator.scout_trades)}")
+            
             for signal_key, scout in unified_generator.scout_trades.items():
-                if scout.get('status') == 'monitoring':
+                # Include all active scouts (not just 'monitoring' status)
+                scout_status = scout.get('status', '').lower()
+                if scout_status in ['monitoring', 'active', 'open', ''] or scout_status not in ['failed', 'closed', 'cancelled']:
                     active_scouts.append({
                         'scout_id': scout.get('scout_id'),
                         'symbol': scout.get('symbol'),
                         'signal': scout.get('signal'),
-                        'entry': scout.get('entry'),
-                        'tp': scout.get('tp'),
-                        'sl': scout.get('sl'),
+                        'entry': scout.get('entry') or scout.get('entry_price'),
+                        'tp': scout.get('tp') or scout.get('tp_price'),
+                        'sl': scout.get('sl') or scout.get('sl_price'),
                         'volume': scout.get('volume'),
                         'asset_type': scout.get('asset_type'),
                         'start_time': scout.get('start_time'),
                         'combined_score': scout.get('combined_score', 0),
-                        'status': scout.get('status')
+                        'status': scout.get('status', 'monitoring')
                     })
+            
+            logger.debug(f"Active scouts found: {len(active_scouts)}")
             
             for signal_key, confirmed in unified_generator.confirmed_signals.items():
                 confirmed_signals.append({
@@ -1691,6 +1698,41 @@ def api_scout_data():
         # Calculate metrics
         total_scouts = len(active_scouts) + len(confirmed_signals)
         successful_scouts = len(confirmed_signals)
+        success_rate = (successful_scouts / total_scouts * 100) if total_scouts > 0 else 0
+        
+        # Calculate average profit from confirmed signals
+        total_profit = sum(s.get('profit_ratio', 0) for s in confirmed_signals)
+        avg_profit = (total_profit / len(confirmed_signals)) if confirmed_signals else 0
+        
+        # Prepare response data
+        response_data = {
+            'status': 'success',
+            'active_scouts': active_scouts,
+            'confirmed_signals': confirmed_signals,
+            'total_scouts': total_scouts,
+            'successful_scouts': successful_scouts,
+            'success_rate': round(success_rate, 2),
+            'avg_profit': f"{avg_profit:.2f}%",
+            'avg_duration': '5min',  # Placeholder, update with real calculation if available
+            'last_updated': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        }
+        
+        return jsonify(response_data)
+        
+    except Exception as e:
+        logger.error(f"Error in api_scout_data: {str(e)}", exc_info=True)
+        return jsonify({
+            'status': 'error',
+            'message': f'Failed to load scout data: {str(e)}',
+            'active_scouts': [],
+            'confirmed_signals': [],
+            'total_scouts': 0,
+            'successful_scouts': 0,
+            'success_rate': 0,
+            'avg_profit': '0%',
+            'avg_duration': '0min',
+            'last_updated': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        })
         success_rate = (successful_scouts / total_scouts * 100) if total_scouts > 0 else 0
         
         avg_profit = 0
@@ -1977,20 +2019,46 @@ def login_page():
 
 @app.route('/login', methods=['POST'])
 def login():
-    """Handle login"""
+    """Handle login - supports both SHA-256 and bcrypt passwords"""
     try:
         email = request.form.get('email')
         password = request.form.get('password')
+        
+        if not email or not password:
+            return render_template('login.html', error='Email and password are required')
         
         # Simple authentication (you can enhance this)
         import sqlite3
         conn = sqlite3.connect('data/trading.db')
         cursor = conn.cursor()
-        cursor.execute("SELECT id, email, password FROM users WHERE email = ?", (email,))
+        cursor.execute("SELECT id, email, password FROM users WHERE email = ? AND active = 1", (email,))
         user = cursor.fetchone()
         conn.close()
         
-        if user and user[2] == hashlib.sha256(password.encode()).hexdigest():
+        if not user:
+            return render_template('login.html', error='Invalid email or password')
+        
+        stored_password = user[2]
+        password_valid = False
+        
+        # Try bcrypt first (newer, more secure)
+        try:
+            from flask_bcrypt import Bcrypt
+            bcrypt = Bcrypt()
+            # Check if password looks like bcrypt hash (starts with $2a$, $2b$, or $2y$)
+            if stored_password.startswith('$2'):
+                password_valid = bcrypt.check_password_hash(stored_password, password)
+            else:
+                # Not bcrypt, try SHA-256 (legacy)
+                password_valid = stored_password == hashlib.sha256(password.encode()).hexdigest()
+        except ImportError:
+            # Flask-Bcrypt not available, fall back to SHA-256
+            password_valid = stored_password == hashlib.sha256(password.encode()).hexdigest()
+        except Exception as e:
+            # Bcrypt check failed, try SHA-256 as fallback
+            password_valid = stored_password == hashlib.sha256(password.encode()).hexdigest()
+        
+        if password_valid:
             # Set session (simplified - use Flask-Login in production)
             session['user_id'] = user[0]
             session['user_email'] = user[1]
@@ -1999,6 +2067,7 @@ def login():
             return render_template('login.html', error='Invalid email or password')
             
     except Exception as e:
+        logger.error(f"Login error: {e}", exc_info=True)
         return render_template('login.html', error='Login failed. Please try again.')
 
 @app.route('/logout')
@@ -2014,50 +2083,126 @@ def logout():
 def api_get_trading_signals():
     """Get current trading signals - commercial API"""
     try:
-        # Use your existing signal generation logic
         signals = []
         
-        # Generate signals from your current market data
-        for asset_type, file_path in ASSET_FILE_MAP.items():
-            if file_path.exists():
-                try:
-                    df = pd.read_csv(file_path)
-                    if not df.empty:
-                        latest = df.iloc[-1]
+        # Try to use unified signal generator if available
+        if UNIFIED_SIGNALS_AVAILABLE and unified_generator:
+            try:
+                from data_aggregator import get_latest_prices
+                prices = get_latest_prices()
+                
+                # Generate signals for each asset type
+                for asset_type in ['crypto', 'forex', 'stocks']:
+                    if asset_type not in prices or not prices[asset_type]:
+                        continue
+                    
+                    for price_data in prices[asset_type]:
+                        symbol = (price_data.get('symbol') or 
+                                 price_data.get('ticker') or 
+                                 price_data.get('pair'))
                         
-                        # Simple signal logic (you can enhance this)
-                        price_col = 'close' if 'close' in df.columns else 'price'
-                        if price_col in latest:
-                            price = latest[price_col]
-                            change = 0
+                        if not symbol:
+                            continue
+                        
+                        current_price = (price_data.get('price') or 
+                                       price_data.get('rate') or 
+                                       price_data.get('close'))
+                        
+                        if not current_price or current_price <= 0:
+                            continue
+                        
+                        # Generate unified signal
+                        try:
+                            signal = unified_generator.generate_unified_signal(
+                                asset_type=asset_type,
+                                symbol=symbol,
+                                current_price=float(current_price)
+                            )
                             
-                            # Calculate change if we have previous data
-                            if len(df) > 1:
-                                prev_price = df.iloc[-2][price_col]
-                                change = ((price - prev_price) / prev_price) * 100
-                            
-                            if abs(change) > 1.5:  # Significant movement
-                                signal = 'BUY' if change > 0 else 'SELL'
+                            if signal:
+                                # Format signal for API response
                                 signals.append({
-                                    'symbol': f"{asset_type.upper()}/USDT",
-                                    'signal': signal,
-                                    'confidence': min(90, 60 + abs(change)),
-                                    'entry_price': float(price),
-                                    'stop_loss': float(price * (0.95 if signal == 'BUY' else 1.05)),
-                                    'take_profit': float(price * (1.10 if signal == 'BUY' else 0.90)),
-                                    'reason': f'{signal} signal based on {change:.2f}% price movement',
-                                    'timestamp': datetime.now().isoformat()
+                                    'symbol': symbol,
+                                    'asset_type': asset_type,
+                                    'signal': signal.get('signal'),
+                                    'confidence': round(signal.get('combined_score', 0) * 100, 2),
+                                    'entry_price': signal.get('entry_price'),
+                                    'stop_loss': signal.get('sl_price'),
+                                    'take_profit': signal.get('tp_price'),
+                                    'combined_score': signal.get('combined_score'),
+                                    'component_scores': signal.get('component_scores', {}),
+                                    'reason': f"Unified signal: CRT={signal.get('component_scores', {}).get('crt', 0):.2f}, "
+                                             f"Liquidity={signal.get('component_scores', {}).get('liquidity', 0):.2f}, "
+                                             f"ML={signal.get('component_scores', {}).get('ml', 0):.2f}",
+                                    'timestamp': signal.get('timestamp', datetime.now().isoformat()),
+                                    'is_confirmed': signal.get('is_confirmed', False)
                                 })
-                except Exception as e:
-                    print(f"Error processing {asset_type} signals: {e}")
+                        except Exception as e:
+                            logger.warning(f"Error generating signal for {symbol} ({asset_type}): {e}")
+                            continue
+                
+            except Exception as e:
+                logger.error(f"Error using unified signal generator: {e}")
+                # Fall through to CSV-based fallback
+        
+        # Fallback to CSV-based simple signals if unified generator not available or failed
+        if not signals:
+            try:
+                from pathlib import Path
+                ASSET_FILE_MAP = {
+                    'crypto': BASE_DIR / 'crypto.csv',
+                    'forex': BASE_DIR / 'forex.csv',
+                    'stocks': BASE_DIR / 'stocks.csv'
+                }
+                
+                for asset_type, file_path in ASSET_FILE_MAP.items():
+                    if file_path.exists():
+                        try:
+                            df = pd.read_csv(file_path)
+                            if not df.empty:
+                                latest = df.iloc[-1]
+                                
+                                # Simple signal logic (fallback)
+                                price_col = 'close' if 'close' in df.columns else 'price'
+                                if price_col in latest:
+                                    price = latest[price_col]
+                                    change = 0
+                                    
+                                    # Calculate change if we have previous data
+                                    if len(df) > 1:
+                                        prev_price = df.iloc[-2][price_col]
+                                        change = ((price - prev_price) / prev_price) * 100
+                                    
+                                    if abs(change) > 1.5:  # Significant movement
+                                        signal = 'BUY' if change > 0 else 'SELL'
+                                        symbol = latest.get('symbol') or latest.get('ticker') or latest.get('pair') or f"{asset_type.upper()}/USDT"
+                                        signals.append({
+                                            'symbol': symbol,
+                                            'asset_type': asset_type,
+                                            'signal': signal,
+                                            'confidence': min(90, 60 + abs(change)),
+                                            'entry_price': float(price),
+                                            'stop_loss': float(price * (0.95 if signal == 'BUY' else 1.05)),
+                                            'take_profit': float(price * (1.10 if signal == 'BUY' else 0.90)),
+                                            'reason': f'{signal} signal based on {change:.2f}% price movement',
+                                            'timestamp': datetime.now().isoformat(),
+                                            'is_confirmed': False
+                                        })
+                        except Exception as e:
+                            logger.warning(f"Error processing {asset_type} signals from CSV: {e}")
+            except Exception as e:
+                logger.error(f"Error in CSV fallback: {e}")
         
         return jsonify({
             'success': True,
             'signals': signals,
-            'count': len(signals)
+            'count': len(signals),
+            'source': 'unified_generator' if (UNIFIED_SIGNALS_AVAILABLE and unified_generator and signals) else 'csv_fallback',
+            'timestamp': datetime.now().isoformat()
         })
         
     except Exception as e:
+        logger.error(f"Error in api_get_trading_signals: {e}", exc_info=True)
         return jsonify({
             'success': False,
             'error': str(e)
@@ -2241,8 +2386,8 @@ def api_tjr_liquidity():
         from database import AssetType
         from tjr_liquidity import build_tjr_context
         
-        # Get latest prices for crypto (current implementation returns flat dict keyed by symbol)
-        prices = get_latest_prices(AssetType.CRYPTO)
+        # Get latest prices for all asset types
+        all_prices = get_latest_prices()  # Returns dict with 'crypto', 'forex', 'stocks' keys
         
         all_analysis = []
         
@@ -2307,72 +2452,75 @@ def api_tjr_liquidity():
                 'risk_level': 'LOW' if safety_score >= 8 else 'MEDIUM' if safety_score >= 6 else 'HIGH'
             }
         
-        # Analyze crypto pairs (iterate flat dict: symbol -> data)
-        if prices:
-            for symbol_key, crypto_data in prices.items():
+        # Get historical data function
+        from data_aggregator import get_historical_data
+        
+        # Analyze all asset types
+        for asset_type in ['crypto', 'forex', 'stocks']:
+            if asset_type not in all_prices or not all_prices[asset_type]:
+                continue
+                
+            for price_data in all_prices[asset_type]:
                 try:
-                    # symbol_key comes from get_latest_prices; prefer that over any internal symbol field
-                    symbol = (crypto_data.get('symbol') or symbol_key or '').replace('/', '')
-                    if symbol:
-                        # Get historical data for analysis
-                        import pandas as pd
-                        # Here you would fetch real historical data
-                        # For now, create sample data
-                        df = pd.DataFrame({
-                            'time': pd.date_range(end=pd.Timestamp.now(), periods=100, freq='1H'),
-                            'close': [crypto_data.get('price', 1000) * (1 + 0.01 * (i % 10 - 5) / 100) for i in range(100)],
-                            'high': [crypto_data.get('price', 1000) * (1 + 0.02 * (i % 10 - 5) / 100) for i in range(100)],
-                            'low': [crypto_data.get('price', 1000) * (1 - 0.02 * (i % 10 - 5) / 100) for i in range(100)],
-                            'open': [crypto_data.get('price', 1000) * (1 + 0.005 * (i % 10 - 5) / 100) for i in range(100)],
-                        })
+                    symbol = (price_data.get('symbol') or 
+                             price_data.get('ticker') or 
+                             price_data.get('pair') or '').replace('/', '')
+                    
+                    if not symbol:
+                        continue
+                    
+                    current_price = (price_data.get('price') or 
+                                   price_data.get('rate') or 
+                                   price_data.get('close') or 0)
+                    
+                    if current_price <= 0:
+                        continue
+                    
+                    # Get real historical data from database
+                    try:
+                        df = get_historical_data(asset_type, symbol, lookback_hours=168)  # Last 7 days
                         
-                        analysis = build_tjr_context(df, crypto_data.get('price'), 'crypto', symbol)
-                        if analysis:
+                        # Check if we have enough data (need at least 20 points for TJR)
+                        if df.empty or len(df) < 20:
+                            # Skip if insufficient data
+                            continue
+                        
+                        # Ensure proper column names for TJR
+                        if 'timestamp' in df.columns:
+                            df = df.set_index('timestamp')
+                        
+                        # Build TJR context with real data
+                        analysis = build_tjr_context(df, current_price, asset_type, symbol)
+                        
+                        if analysis and not analysis.get('error'):
                             # Add safety validation
                             safety = validate_signal_safety(analysis, symbol)
                             analysis['safety'] = safety
                             
                             all_analysis.append({
                                 'symbol': symbol,
-                                'asset_type': 'crypto',
-                                'current_price': crypto_data.get('price'),
+                                'asset_type': asset_type,
+                                'current_price': current_price,
                                 'analysis': analysis
                             })
+                    except Exception as e:
+                        logger.warning(f"Error analyzing {asset_type} {symbol}: {e}")
+                        continue
                 except Exception as e:
-                    print(f"Error analyzing crypto {symbol}: {e}")
+                    logger.warning(f"Error processing {asset_type} price data: {e}")
+                    continue
         
-        # Analyze forex pairs (with enhanced safety)
-        if prices.get('forex'):
-            for forex_data in prices['forex']:
-                try:
-                    pair = forex_data.get('pair', '')
-                    if pair:
-                        # Create sample data for forex
-                        import pandas as pd
-                        df = pd.DataFrame({
-                            'time': pd.date_range(end=pd.Timestamp.now(), periods=100, freq='1H'),
-                            'close': [forex_data.get('rate', 1.1) * (1 + 0.001 * (i % 10 - 5) / 100) for i in range(100)],
-                            'high': [forex_data.get('rate', 1.1) * (1 + 0.002 * (i % 10 - 5) / 100) for i in range(100)],
-                            'low': [forex_data.get('rate', 1.1) * (1 - 0.002 * (i % 10 - 5) / 100) for i in range(100)],
-                            'open': [forex_data.get('rate', 1.1) * (1 + 0.0005 * (i % 10 - 5) / 100) for i in range(100)],
-                        })
-                        
-                        analysis = build_tjr_context(df, forex_data.get('rate'), 'forex', pair)
-                        if analysis:
-                            safety = validate_signal_safety(analysis, pair)
-                            analysis['safety'] = safety
-                            
-                            all_analysis.append({
-                                'symbol': pair,
-                                'asset_type': 'forex',
-                                'current_price': forex_data.get('rate'),
-                                'analysis': analysis
-                            })
-                except Exception as e:
-                    print(f"Error analyzing forex {pair}: {e}")
-        
-        # Sort by safety score and confidence
-        all_analysis.sort(key=lambda x: (x['analysis']['safety']['safety_score'], x['analysis']['confidence']), reverse=True)
+        # Sort by safety score and confidence (only if we have analysis with safety data)
+        if all_analysis:
+            try:
+                all_analysis.sort(key=lambda x: (
+                    x.get('analysis', {}).get('safety', {}).get('safety_score', 0),
+                    x.get('analysis', {}).get('confidence', 0)
+                ), reverse=True)
+            except (KeyError, TypeError) as e:
+                logger.warning(f"Error sorting analysis: {e}")
+                # Sort by confidence only as fallback
+                all_analysis.sort(key=lambda x: x.get('analysis', {}).get('confidence', 0), reverse=True)
         
         return jsonify({
             'success': True,

@@ -211,9 +211,14 @@ class ScoutManager {
             // Handle different timestamp formats safely
             let startTime;
             if (scout.start_time) {
-                startTime = new Date(scout.start_time * 1000);
+                // Check if it's already a timestamp in milliseconds or needs conversion
+                startTime = scout.start_time > 1000000000000 ? 
+                    new Date(scout.start_time) : 
+                    new Date(scout.start_time * 1000);
             } else if (scout.open_time) {
-                startTime = new Date(scout.open_time);
+                startTime = scout.open_time > 1000000000000 ? 
+                    new Date(scout.open_time) : 
+                    new Date(scout.open_time * 1000);
             } else {
                 startTime = new Date();
             }
@@ -223,14 +228,17 @@ class ScoutManager {
             const progressPercent = Math.min((elapsedMinutes / 30) * 100, 100);
             
             // Calculate current profit if possible
-            const currentPrice = scout.current_price || scout.entry;
-            const entryPrice = scout.entry;
-            const profitPercent = entryPrice > 0 ? 
-                ((currentPrice - entryPrice) / entryPrice * 100 * (scout.signal === 'BUY' ? 1 : -1)).toFixed(2) : 0;
+            const currentPrice = scout.current_price || scout.entry_price || scout.entry || 0;
+            const entryPrice = scout.entry_price || scout.entry || 0;
+            let profitPercent = 0;
+            
+            if (entryPrice > 0 && currentPrice > 0) {
+                profitPercent = ((currentPrice - entryPrice) / entryPrice * 100 * (scout.signal === 'BUY' ? 1 : -1)).toFixed(2);
+            }
             
             html += `
                 <div class="col-md-6 col-lg-4 mb-3">
-                    <div class="card bg-light border-warning h-100">
+                    <div class="card bg-dark border-warning h-100">
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-start mb-2">
                                 <div>
@@ -243,7 +251,7 @@ class ScoutManager {
                             </div>
                             
                             <div class="row small text-muted mb-2">
-                                <div class="col-6">Entry: ${parseFloat(scout.entry || 0).toFixed(5)}</div>
+                                <div class="col-6">Entry: ${parseFloat(entryPrice).toFixed(5)}</div>
                                 <div class="col-6">Size: ${scout.volume || scout.size || 1}</div>
                             </div>
                             
