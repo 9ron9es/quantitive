@@ -1,0 +1,432 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container">
+        <div class="row align-items-center min-vh-100">
+            <div class="col-lg-6">
+                <div class="hero-content" data-aos="fade-up">
+                    <h1 class="display-3 fw-bold text-white mb-4">
+                        AI-Powered Trading Signals
+                    </h1>
+                    <p class="lead text-white-50 mb-5">
+                        Access professional-grade trading signals powered by advanced machine learning. 
+                        Start with free access and scale as your trading grows.
+                    </p>
+                    <div class="d-flex gap-3 flex-wrap">
+                        <a href="/pricing" class="btn btn-primary btn-lg px-4">
+                            <i class="bi bi-rocket-takeoff me-2"></i>Start Free Trial
+                        </a>
+                        <a href="/api-docs" class="btn btn-outline-light btn-lg px-4">
+                            <i class="bi bi-code-slash me-2"></i>View API Docs
+                        </a>
+                    </div>
+                    
+                    <!-- Trust indicators -->
+                    <div class="row mt-5">
+                        <div class="col-4">
+                            <div class="text-center">
+                                <h3 class="text-white fw-bold">10K+</h3>
+                                <p class="text-white-50 small">Active Traders</p>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="text-center">
+                                <h3 class="text-white fw-bold">85%</h3>
+                                <p class="text-white-50 small">Signal Accuracy</p>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="text-center">
+                                <h3 class="text-white fw-bold">24/7</h3>
+                                <p class="text-white-50 small">Market Coverage</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-visual" data-aos="fade-left">
+                    <div class="chart-container">
+                        <canvas id="heroChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<section class="py-5 bg-dark">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold text-white mb-3">Powerful Trading Features</h2>
+            <p class="lead text-white-50">Everything you need to succeed in algorithmic trading</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card bg-dark border-secondary h-100 feature-card" data-aos="fade-up">
+                    <div class="card-body text-center">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-robot display-4 text-primary"></i>
+                        </div>
+                        <h5 class="card-title text-white">AI-Generated Signals</h5>
+                        <p class="card-text text-white-50">Advanced ML algorithms analyze market patterns to generate accurate trading signals across crypto, forex, and stocks.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-dark border-secondary h-100 feature-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="card-body text-center">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-lightning-charge display-4 text-success"></i>
+                        </div>
+                        <h5 class="card-title text-white">Real-Time Data</h5>
+                        <p class="card-text text-white-50">Access live market data with millisecond latency. Perfect for high-frequency trading strategies.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-dark border-secondary h-100 feature-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="card-body text-center">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-shield-check display-4 text-info"></i>
+                        </div>
+                        <h5 class="card-title text-white">Risk Management</h5>
+                        <p class="card-text text-white-50">Built-in risk management tools with stop-loss, take-profit, and position sizing recommendations.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- API Preview Section -->
+<section class="py-5 bg-secondary">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6" data-aos="fade-right">
+                <h2 class="display-5 fw-bold text-white mb-4">Simple, Powerful API</h2>
+                <p class="lead text-white-50 mb-4">
+                    Integrate our trading signals into your applications with just a few lines of code.
+                </p>
+                <div class="d-flex gap-3 mb-4">
+                    <div class="badge bg-primary p-2">REST API</div>
+                    <div class="badge bg-success p-2">Real-time</div>
+                    <div class="badge bg-info p-2">JSON Format</div>
+                </div>
+                <a href="/api-docs" class="btn btn-outline-light">
+                    <i class="bi bi-book me-2"></i>View Documentation
+                </a>
+            </div>
+            <div class="col-lg-6" data-aos="fade-left">
+                <div class="code-preview">
+                    <pre class="bg-dark text-light p-3 rounded"><code>// Get trading signals
+curl -X GET "https://api.quantitive.com/v1/signals" \
+     -H "X-API-Key: your_api_key_here"
+
+// Response
+{
+  "success": true,
+  "signals": [
+    {
+      "symbol": "BTC/USDT",
+      "signal": "BUY",
+      "confidence": 85,
+      "entry_price": 43250.50,
+      "stop_loss": 41000.00,
+      "take_profit": 46000.00
+    }
+  ]
+}</code></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Pricing Preview -->
+<section class="py-5 bg-dark">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold text-white mb-3">Transparent Pricing</h2>
+            <p class="lead text-white-50">Choose the plan that fits your trading strategy</p>
+        </div>
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-3">
+                <div class="card bg-dark border-secondary h-100 pricing-card" data-aos="fade-up">
+                    <div class="card-header bg-transparent text-center">
+                        <h5 class="text-white">Starter</h5>
+                        <h3 class="text-white fw-bold">Free</h3>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li class="text-white-50 mb-2"><i class="bi bi-check text-success me-2"></i>1,000 API requests</li>
+                            <li class="text-white-50 mb-2"><i class="bi bi-check text-success me-2"></i>Basic signals</li>
+                            <li class="text-white-50 mb-2"><i class="bi bi-check text-success me-2"></i>Community support</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 text-center">
+                        <a href="/pricing" class="btn btn-outline-light">Get Started</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-dark border-primary h-100 pricing-card featured" data-aos="fade-up" data-aos-delay="100">
+                    <div class="card-header bg-transparent text-center border-primary">
+                        <h5 class="text-white">Professional</h5>
+                        <h3 class="text-white fw-bold">$29.99<span class="text-white-50">/mo</span></h3>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li class="text-white-50 mb-2"><i class="bi bi-check text-success me-2"></i>10,000 API requests</li>
+                            <li class="text-white-50 mb-2"><i class="bi bi-check text-success me-2"></i>Advanced signals</li>
+                            <li class="text-white-50 mb-2"><i class="bi bi-check text-success me-2"></i>Email support</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 text-center">
+                        <a href="/pricing" class="btn btn-primary">Choose Plan</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-dark border-secondary h-100 pricing-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="card-header bg-transparent text-center">
+                        <h5 class="text-white">Enterprise</h5>
+                        <h3 class="text-white fw-bold">$99.99<span class="text-white-50">/mo</span></h3>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li class="text-white-50 mb-2"><i class="bi bi-check text-success me-2"></i>100,000 API requests</li>
+                            <li class="text-white-50 mb-2"><i class="bi bi-check text-success me-2"></i>Premium signals</li>
+                            <li class="text-white-50 mb-2"><i class="bi bi-check text-success me-2"></i>Priority support</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 text-center">
+                        <a href="/pricing" class="btn btn-outline-light">Choose Plan</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-5">
+            <a href="/pricing" class="btn btn-primary btn-lg">
+                <i class="bi bi-arrow-right me-2"></i>View All Plans
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials -->
+<section class="py-5 bg-secondary">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold text-white mb-3">Trusted by Traders Worldwide</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card bg-dark border-secondary" data-aos="fade-up">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            {% for i in range(5) %}
+                            <i class="bi bi-star-fill text-warning"></i>
+                            {% endfor %}
+                        </div>
+                        <p class="text-white-50">"The signal accuracy is impressive. My trading performance improved by 40% in the first month."</p>
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-sm bg-primary rounded-circle d-flex align-items-center justify-content-center me-3">
+                                <i class="bi bi-person text-white"></i>
+                            </div>
+                            <div>
+                                <h6 class="text-white mb-0">Alex Chen</h6>
+                                <small class="text-white-50">Professional Trader</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-dark border-secondary" data-aos="fade-up" data-aos-delay="100">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            {% for i in range(5) %}
+                            <i class="bi bi-star-fill text-warning"></i>
+                            {% endfor %}
+                        </div>
+                        <p class="text-white-50">"Best API I've used for trading signals. Clean documentation and reliable performance."</p>
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-sm bg-success rounded-circle d-flex align-items-center justify-content-center me-3">
+                                <i class="bi bi-person text-white"></i>
+                            </div>
+                            <div>
+                                <h6 class="text-white mb-0">Sarah Miller</h6>
+                                <small class="text-white-50">Quant Developer</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-dark border-secondary" data-aos="fade-up" data-aos-delay="200">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            {% for i in range(5) %}
+                            <i class="bi bi-star-fill text-warning"></i>
+                            {% endfor %}
+                        </div>
+                        <p class="text-white-50">"The risk management features alone paid for the subscription. Highly recommended!"</p>
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-sm bg-info rounded-circle d-flex align-items-center justify-content-center me-3">
+                                <i class="bi bi-person text-white"></i>
+                            </div>
+                            <div>
+                                <h6 class="text-white mb-0">Mike Johnson</h6>
+                                <small class="text-white-50">Day Trader</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5 bg-primary">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h2 class="display-5 fw-bold text-white mb-3">Ready to Transform Your Trading?</h2>
+                <p class="text-white-50 mb-0">Join thousands of traders using AI-powered signals to maximize their returns.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a href="/pricing" class="btn btn-light btn-lg">
+                    <i class="bi bi-rocket-takeoff me-2"></i>Start Free Trial
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.hero-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(255,255,255,0.1)" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,133.3C960,128,1056,96,1152,90.7C1248,85,1344,107,1392,117.3L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
+    background-size: cover;
+}
+
+.chart-container {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    padding: 20px;
+    backdrop-filter: blur(10px);
+    height: 400px;
+}
+
+.feature-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+}
+
+.feature-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(102, 126, 234, 0.1);
+}
+
+.pricing-card {
+    transition: transform 0.3s ease;
+}
+
+.pricing-card.featured {
+    transform: scale(1.05);
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
+}
+
+.code-preview pre {
+    font-size: 0.875rem;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.avatar-sm {
+    width: 40px;
+    height: 40px;
+}
+</style>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    AOS.init({
+        duration: 1000,
+        once: true
+    });
+
+    // Hero chart animation
+    const ctx = document.getElementById('heroChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Portfolio Value',
+                    data: [10000, 12000, 11500, 14000, 16000, 18500],
+                    borderColor: '#fff',
+                    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: 'rgba(255, 255, 255, 0.7)'
+                        }
+                    },
+                    y: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: 'rgba(255, 255, 255, 0.7)'
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Quantitive</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}">
+    <style>
+        .login-section {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 400px;
+            width: 100%;
+        }
+        .form-control {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+            color: white;
+        }
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        .brand-logo {
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-section">
+        <div class="login-card">
+            <div class="brand-logo">
+                <i class="bi bi-activity me-2"></i>Quantitive
+            </div>
+            
+            {% if error %}
+            <div class="alert alert-danger" role="alert">
+                <i class="bi bi-exclamation-triangle me-2"></i>{{ error }}
+            </div>
+            {% endif %}
+            
+            <form method="POST" action="/login">
+                <div class="mb-3">
+                    <label for="email" class="form-label text-white">Email</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-secondary">
+                            <i class="bi bi-envelope text-white-50"></i>
+                        </span>
+                        <input type="email" class="form-control" id="email" name="email" placeholder="Enter your email" required>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="password" class="form-label text-white">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-secondary">
+                            <i class="bi bi-lock text-white-50"></i>
+                        </span>
+                        <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password" required>
+                    </div>
+                </div>
+                
+                <div class="d-grid mb-3">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                    </button>
+                </div>
+                
+                <div class="text-center">
+                    <small class="text-white-50">
+                        Don't have an account? 
+                        <a href="/pricing" class="text-white text-decoration-none">Sign up</a>
+                    </small>
+                </div>
+            </form>
+            
+            <hr class="my-4 border-secondary">
+            
+            <div class="text-center">
+                <p class="text-white-50 small mb-2">Demo Accounts:</p>
+                <div class="row">
+                    <div class="col-6">
+                        <button class="btn btn-outline-light btn-sm w-100" onclick="fillDemo('demo')">
+                            Demo User
+                        </button>
+                    </div>
+                    <div class="col-6">
+                        <button class="btn btn-outline-light btn-sm w-100" onclick="fillDemo('admin')">
+                            Admin
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function fillDemo(type) {
+            if (type === 'demo') {
+                document.getElementById('email').value = 'demo@quantitive.com';
+                document.getElementById('password').value = 'demo123';
+            } else if (type === 'admin') {
+                document.getElementById('email').value = 'admin@quantitive.com';
+                document.getElementById('password').value = 'admin123';
+            }
+        }
+    </script>
+</body>
+</html>

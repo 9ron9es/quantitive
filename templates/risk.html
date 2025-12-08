@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+     <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-dark border-secondary">
+                <div class="card-body py-3">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-center">
+                                <div class="status-indicator me-3" id="systemStatus"></div>
+                                <div>
+                                    <h6 class="mb-0" id="statusText">System Status</h6>
+                                    <small class="text-muted" id="statusSubtext">Checking...</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <small class="text-muted">Balance: $<span id="accountBalance">0.00</span></small>
+                            <span class="mx-2">|</span>
+                            <small class="text-muted">Open: <span id="openTrades">0</span></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Risk Overview -->
+    <div class="row mb-4">
+        <div class="col-md-6 mb-4">
+            <div class="card bg-dark border-danger h-100">
+                <div class="card-header border-danger">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-shield-exclamation me-2"></i>Risk Limits
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="riskLimits">
+                        <div class="text-center py-4">
+                            <div class="loading mx-auto mb-2"></div>
+                            <p class="text-muted">Loading risk limits...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card bg-dark border-warning h-100">
+                <div class="card-header border-warning">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-activity me-2"></i>Current Exposure
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="currentExposure">
+                        <div class="text-center py-4">
+                            <div class="loading mx-auto mb-2"></div>
+                            <p class="text-muted">Loading exposure data...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Circuit Breaker Status -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-dark border-info">
+                <div class="card-header border-info d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-lightning-charge me-2"></i>Circuit Breaker System
+                    </h5>
+                    <button class="btn btn-sm btn-outline-danger" id="emergencyStopBtn">
+                        <i class="bi bi-exclamation-triangle me-1"></i>Emergency Stop
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div id="circuitBreakerStatus">
+                        <div class="text-center py-4">
+                            <div class="loading mx-auto mb-2"></div>
+                            <p class="text-muted">Loading circuit breaker status...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Risk Metrics -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card bg-dark border-secondary">
+                <div class="card-header border-secondary">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-graph-up me-2"></i>Risk Metrics & Analytics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="riskMetrics">
+                        <div class="text-center py-4">
+                            <div class="loading mx-auto mb-2"></div>
+                            <p class="text-muted">Loading risk analytics...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/risk.js') }}"></script>
+{% endblock %}

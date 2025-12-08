@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Hero Section -->
+        <div class="card bg-gradient-primary text-white mb-4">
+            <div class="card-body text-center py-5">
+                <h1 class="display-4 fw-bold mb-3">
+                    <i class="bi bi-cpu-fill me-3"></i>
+                    NEED MONEY Trading System
+                </h1>
+                <p class="lead mb-4">
+                   Quantitative Trading System
+                </p>
+                <div class="row justify-content-center">
+                    <div class="col-auto">
+                        <a href="{{ url_for('dashboard_page') }}" class="btn btn-light btn-lg me-3">
+                            <i class="bi bi-speedometer2 me-2"></i>
+                            Launch Dashboard
+                        </a>
+                        <a href="{{ url_for('data_streams_page') }}" class="btn btn-outline-light btn-lg">
+                            <i class="bi bi-broadcast me-2"></i>
+                            Start Data Streams
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <i class="bi bi-currency-dollar display-6 mb-2"></i>
+                <h5>Account Balance</h5>
+                <h3 id="homeBalance">$10,000.00</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <i class="bi bi-graph-up display-6 mb-2"></i>
+                <h5>Live Markets</h5>
+                <h3>3</h3>
+                <small>Crypto • Forex • Stocks</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3" >
+        <div class="card bg-warning text-dark">
+            <div class="card-body text-center">
+                <i class="bi bi-binoculars display-6 mb-2" style="color: white;"></i>
+                <h5 style="color: white;">Scout System</h5>
+                <h3 style="color: white;">Ready</h3>
+                <small style="color: white;">AI Signal Detection</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-secondary text-white">
+            <div class="card-body text-center">
+                <i class="bi bi-shield-check display-6 mb-2"></i>
+                <h5>Risk Management</h5>
+                <h3>Active</h3>
+                <small>Circuit Breakers</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features -->
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card bg-dark border-primary h-100">
+            <div class="card-header border-primary">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-lightning-charge text-warning me-2"></i>
+                    Quick Start
+                </h5>
+            </div>
+            <div class="card-body">
+                <ol class="list-group list-group-numbered list-group-flush">
+                    <li class="list-group-item bg-dark text-light border-secondary">
+                        Go to <strong>Data Streams</strong> and start market data feeds
+                    </li>
+                    <li class="list-group-item bg-dark text-light border-secondary">
+                        Visit <strong>Dashboard</strong> to monitor live prices
+                    </li>
+                    <li class="list-group-item bg-dark text-light border-secondary">
+                        Configure settings in <strong>Risk Management</strong>
+                    </li>
+                    <li class="list-group-item bg-dark text-light border-secondary">
+                        Start trading from the <strong>Dashboard</strong>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card bg-dark border-success h-100">
+            <div class="card-header border-success">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-info-circle text-success me-2"></i>
+                    System Status
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item bg-dark text-light border-secondary d-flex justify-content-between">
+                        <span>Backend API:</span>
+                        <span class="badge bg-success">Online</span>
+                    </div>
+                    <div class="list-group-item bg-dark text-light border-secondary d-flex justify-content-between">
+                        <span>Trading Mode:</span>
+                        <span class="badge bg-secondary" id="homeMode">DEMO</span>
+                    </div>
+                    <div class="list-group-item bg-dark text-light border-secondary d-flex justify-content-between">
+                        <span>Data Streams:</span>
+                        <span class="badge bg-warning">Ready</span>
+                    </div>
+                    <div class="list-group-item bg-dark text-light border-secondary d-flex justify-content-between">
+                        <span>Scout System:</span>
+                        <span class="badge bg-info">Available</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity Preview -->
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-dark border-warning">
+            <div class="card-header border-warning">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-activity me-2"></i>
+                    Getting Started Guide
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="text-center">
+                            <i class="bi bi-broadcast text-primary display-4 mb-3"></i>
+                            <h5>1. Data Streams</h5>
+                            <p class="text-muted">Start real-time market data feeds for crypto, forex, and stocks</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="text-center">
+                            <i class="bi bi-speedometer2 text-success display-4 mb-3"></i>
+                            <h5>2. Monitor</h5>
+                            <p class="text-muted">Watch live prices and market movements on the dashboard</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="text-center">
+                            <i class="bi bi-play-circle text-warning display-4 mb-3"></i>
+                            <h5>3. Start Trading</h5>
+                            <p class="text-muted">Activate the scout system and begin automated trading</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Update time display
+    function updateTime() {
+        const now = new Date();
+        document.getElementById('timeDisplay').textContent = 
+            now.toLocaleTimeString('en-US', { 
+                hour12: true,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+    }
+    
+    // Update last update time
+    document.getElementById('updateTime').textContent = 
+        new Date().toLocaleTimeString('en-US', { 
+            hour12: true,
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    
+    // Initialize AOS animations
+    if (typeof AOS !== 'undefined') {
+        AOS.init({
+            duration: 1000,
+            once: true
+        });
+    }
+    
+    // Update time every second
+    updateTime();
+    setInterval(updateTime, 1000);
+    
+    // Load account balance
+    fetch('/api/account-balance')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const balance = parseFloat(data.balance).toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+                document.getElementById('homeBalance').textContent = `$${balance}`;
+            }
+        })
+        .catch(error => {
+            console.error('Error loading balance:', error);
+        });
+    
+    // Load trading mode
+    fetch('/api/dashboard-data')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.system_info) {
+                const modeBadge = document.getElementById('homeMode');
+                if (data.system_info.main_scout_available) {
+                    modeBadge.className = 'badge bg-success';
+                    modeBadge.textContent = 'LIVE';
+                } else {
+                    modeBadge.className = 'badge bg-secondary';
+                    modeBadge.textContent = 'DEMO';
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error loading system status:', error);
+        });
+});
+</script>
+{% endblock %}

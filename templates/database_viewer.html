@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Viewer - Quantitive</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <style>
+        .table-container {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .stats-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+        }
+        .table-cell {
+            font-size: 0.875rem;
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .json-viewer {
+            background: #2d3748;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/database-viewer">
+                <i class="bi bi-database me-2"></i>Database Viewer
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/" target="_blank">
+                    <i class="bi bi-house me-1"></i>Main Site
+                </a>
+                <a class="nav-link" href="/admin" target="_blank">
+                    <i class="bi bi-gear me-1"></i>Admin
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <!-- Stats Overview -->
+        <div class="row mb-4" id="statsContainer">
+            <div class="col-md-3">
+                <div class="card stats-card text-white">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Users</h5>
+                        <h2 id="totalUsers" class="mb-0">-</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card text-white">
+                    <div class="card-body">
+                        <h5 class="card-title">Active Subscriptions</h5>
+                        <h2 id="activeSubscriptions" class="mb-0">-</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card text-white">
+                    <div class="card-body">
+                        <h5 class="card-title">API Keys</h5>
+                        <h2 id="totalApiKeys" class="mb-0">-</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card text-white">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Revenue</h5>
+                        <h2 id="totalRevenue" class="mb-0">-</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tables Overview -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card bg-dark border-secondary">
+                    <div class="card-header bg-dark">
+                        <h5 class="mb-0"><i class="bi bi-table me-2"></i>Database Tables</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row" id="tablesContainer">
+                            <!-- Tables will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table Data Viewer -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card bg-dark border-secondary">
+                    <div class="card-header bg-dark d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-grid-3x3-gap me-2"></i>Table Data</h5>
+                        <div class="d-flex gap-2">
+                            <select id="tableSelector" class="form-select form-select-sm" style="width: 200px;">
+                                <option value="">Select a table...</option>
+                            </select>
+                            <button class="btn btn-outline-light btn-sm" onclick="refreshTable()">
+                                <i class="bi bi-arrow-clockwise"></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="tableDataContainer">
+                            <div class="text-center text-muted py-5">
+                                <i class="bi bi-database display-4"></i>
+                                <p class="mt-3">Select a table to view its data</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Raw JSON Viewer -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card bg-dark border-secondary">
+                    <div class="card-header bg-dark">
+                        <h5 class="mb-0"><i class="bi bi-code-slash me-2"></i>Raw Database Info (JSON)</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="jsonViewer" class="json-viewer">
+                            Click "Load Database Info" to view raw data
+                        </div>
+                        <div class="mt-3">
+                            <button class="btn btn-outline-light btn-sm" onclick="loadDatabaseInfo()">
+                                <i class="bi bi-download"></i> Load Database Info
+                            </button>
+                            <button class="btn btn-outline-success btn-sm ms-2" onclick="exportData()">
+                                <i class="bi bi-file-earmark-arrow-down"></i> Export JSON
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let databaseInfo = null;
+
+        async function loadDatabaseInfo() {
+            try {
+                const response = await fetch('/api/database-info');
+                databaseInfo = await response.json();
+                
+                if (databaseInfo.error) {
+                    throw new Error(databaseInfo.error);
+                }
+
+                updateStats();
+                updateTables();
+                updateJsonViewer();
+                
+            } catch (error) {
+                console.error('Error loading database info:', error);
+                document.getElementById('jsonViewer').textContent = 'Error: ' + error.message;
+            }
+        }
+
+        function updateStats() {
+            if (!databaseInfo.stats) return;
+            
+            document.getElementById('totalUsers').textContent = databaseInfo.stats.total_users || 0;
+            document.getElementById('activeSubscriptions').textContent = databaseInfo.stats.active_subscriptions || 0;
+            document.getElementById('totalApiKeys').textContent = databaseInfo.stats.total_api_keys || 0;
+            document.getElementById('totalRevenue').textContent = '$' + (databaseInfo.stats.total_revenue || 0).toFixed(2);
+        }
+
+        function updateTables() {
+            if (!databaseInfo.tables) return;
+            
+            const container = document.getElementById('tablesContainer');
+            const selector = document.getElementById('tableSelector');
+            
+            container.innerHTML = '';
+            selector.innerHTML = '<option value="">Select a table...</option>';
+            
+            Object.keys(databaseInfo.tables).forEach(tableName => {
+                const table = databaseInfo.tables[tableName];
+                
+                // Add to selector
+                const option = document.createElement('option');
+                option.value = tableName;
+                option.textContent = `${tableName} (${table.count} rows)`;
+                selector.appendChild(option);
+                
+                // Add card
+                const col = document.createElement('div');
+                col.className = 'col-md-3 mb-3';
+                col.innerHTML = `
+                    <div class="card bg-secondary border-secondary h-100">
+                        <div class="card-body">
+                            <h6 class="card-title text-white">${tableName}</h6>
+                            <p class="text-white-50 mb-2">${table.count} rows</p>
+                            <p class="text-white-50 small mb-0">${table.columns.length} columns</p>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(col);
+            });
+        }
+
+        async function loadTableData(tableName) {
+            if (!tableName) {
+                document.getElementById('tableDataContainer').innerHTML = `
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-database display-4"></i>
+                        <p class="mt-3">Select a table to view its data</p>
+                    </div>
+                `;
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/table/${tableName}`);
+                const tableData = await response.json();
+                
+                if (tableData.error) {
+                    throw new Error(tableData.error);
+                }
+
+                displayTableData(tableData);
+                
+            } catch (error) {
+                console.error('Error loading table data:', error);
+                document.getElementById('tableDataContainer').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Error loading table: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        function displayTableData(tableData) {
+            const container = document.getElementById('tableDataContainer');
+            
+            if (!tableData.data || tableData.data.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-table display-4"></i>
+                        <p class="mt-3">No data found in ${tableData.table}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <div class="table-container">
+                    <table class="table table-dark table-striped table-hover">
+                        <thead>
+                            <tr>
+            `;
+
+            // Headers
+            tableData.columns.forEach(col => {
+                html += `<th>${col.name}</th>`;
+            });
+            html += '</tr></thead><tbody>';
+
+            // Data rows
+            tableData.data.forEach(row => {
+                html += '<tr>';
+                tableData.columns.forEach(col => {
+                    let value = row[col.name];
+                    if (value === null) value = '<span class="text-muted">NULL</span>';
+                    else if (typeof value === 'object') value = JSON.stringify(value);
+                    else if (typeof value === 'string' && value.length > 50) value = value.substring(0, 50) + '...';
+                    html += `<td class="table-cell" title="${row[col.name]}">${value}</td>`;
+                });
+                html += '</tr>';
+            });
+
+            html += '</tbody></table></div>';
+            
+            if (tableData.count >= 50) {
+                html += '<p class="text-muted text-center mt-3">Showing first 50 rows</p>';
+            }
+
+            container.innerHTML = html;
+        }
+
+        function updateJsonViewer() {
+            if (!databaseInfo) return;
+            
+            const jsonStr = JSON.stringify(databaseInfo, null, 2);
+            document.getElementById('jsonViewer').textContent = jsonStr;
+        }
+
+        function refreshTable() {
+            const tableName = document.getElementById('tableSelector').value;
+            loadTableData(tableName);
+        }
+
+        function exportData() {
+            if (!databaseInfo) {
+                alert('Please load database info first');
+                return;
+            }
+
+            const dataStr = JSON.stringify(databaseInfo, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `database_export_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            URL.revokeObjectURL(url);
+        }
+
+        // Event listeners
+        document.getElementById('tableSelector').addEventListener('change', (e) => {
+            loadTableData(e.target.value);
+        });
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDatabaseInfo();
+        });
+
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+            loadDatabaseInfo();
+        }, 30000);
+    </script>
+</body>
+</html>

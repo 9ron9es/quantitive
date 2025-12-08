@@ -1,0 +1,40 @@
+# Nautilus Backtest Configuration
+
+# A list of instruments to load data for.
+# symbol: The symbol identifier used within the existing CSV files (e.g., 'BTCUSDT', 'EUR/USD').
+# filepath: The relative path to the CSV data file.
+# instrument_id: A unique identifier for Nautilus, format: 'SYMBOL.VENUE'.
+# asset_class: The type of asset, used to determine how to parse the CSV.
+#              Valid options: 'crypto', 'forex', 'stock'.
+data:
+  - symbol: "BTCUSDT"
+    filepath: "crypto.csv"
+    instrument_id: "BTC-USDT.BINANCE"
+    asset_class: "crypto"
+  - symbol: "EUR/USD"
+    filepath: "forex.csv"
+    instrument_id: "EUR-USD.FXCM"
+    asset_class: "forex"
+  - symbol: "AAPL"
+    filepath: "stocks.csv"
+    instrument_id: "AAPL.NASDAQ"
+    asset_class: "stock"
+
+# Configuration for the ML models used by the strategy.
+models:
+  directory: "models/"
+
+# Strategy-specific parameters.
+strategy:
+  name: "ScoutStrategy"
+  # Amount in USD to risk on each trade.
+  risk_per_trade_usd: 100.0
+  # Percentage of account balance to use for position sizing.
+  position_size_pct: 1.0
+
+# Backtest engine settings.
+backtest:
+  # Starting equity for the backtest simulation.
+  starting_equity_usd: 10000.0
+  # The unique identifier for the backtest run.
+  run_id: "scout_backtest_001"

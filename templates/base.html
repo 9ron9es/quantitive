@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEED MONEY - Advanced Trading System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script defer src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</head>
+<body class="app-shell" data-theme="dark">
+    <nav class="navbar navbar-expand-lg app-nav border-bottom border-opacity-25">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold tracking-tight" href="/">
+                <span class="brand-icon me-2"><i class="bi bi-activity"></i></span>
+                Quantitive
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto nav-gradient">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/"><i class="bi bi-house me-1"></i>Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard"><i class="bi bi-speedometer me-1"></i>Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/pricing"><i class="bi bi-tag me-1"></i>Pricing</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/api-docs"><i class="bi bi-code-slash me-1"></i>API Docs</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex gap-2">
+                        <a href="/login" class="btn btn-outline-light btn-sm">Login</a>
+                        <a href="/pricing" class="btn btn-primary btn-sm">Get Started</a>
+                    </div>
+                    <div class="theme-toggle form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" id="theme-toggle">
+                            <label class="form-check-label" for="theme-toggle">
+                            <i class="bi bi-sun-fill"></i>
+                            <i class="bi bi-moon-fill"></i>
+                            </label>
+                    </div>
+                    <button class="btn btn-outline-secondary btn-sm d-none d-md-flex" id="commandPaletteBtn" data-bs-toggle="modal" data-bs-target="#commandPalette">
+                        <i class="bi bi-stars me-1"></i>Command
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container-fluid py-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="app-footer border-top border-opacity-25 py-3 mt-5">
+        <div class="container-fluid d-flex flex-wrap justify-content-between small text-muted">
+            <span>NEED MONEY v2.5 · Liquidity-first automated trading stack</span>
+            <span id="lastUpdate">Last Sync: <span id="updateTime">Never</span></span>
+    </div>
+    </footer>
+
+    <!-- Command palette -->
+    <div class="modal fade" id="commandPalette" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content glass-panel">
+                <div class="modal-header border-secondary-subtle">
+                    <div class="w-100">
+                        <div class="input-group palette-input">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input type="text" class="form-control" id="commandSearch" placeholder="Navigate or trigger an action... (e.g. 'start trading')">
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="commandResults" class="command-results"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed top-0 end-0 p-3" id="globalToastContainer"></div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
